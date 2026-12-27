@@ -1,0 +1,57 @@
+Building BioShock Remastered Reborn
+===================================
+Cross-compiled on Linux with MinGW-w64 (i686-w64-mingw32-g++, C++17).
+
+Dependencies (./get-deps.sh downloads them into deps/; build.sh also takes MH,
+SDL and GMH from the environment; SMAA is in src/smaa):
+  SDL 3.4.22 (static, i686)  https://github.com/libsdl-org/SDL
+  MinHook (6c159f4)          https://github.com/TsudaKageyu/minhook
+  GamepadMotionHelpers       https://github.com/JibbSmart/GamepadMotionHelpers
+  SMAA (71c806a)             https://github.com/iryoku/smaa
+  DXVK 3.2.1                 https://github.com/doitsujin/dxvk  (the release's
+                             own x32/d3d11.dll and x32/dxgi.dll, unchanged, go
+                             to BioShockReborn/dxvk)
+
+Run ./get-deps.sh, then ./build.sh. It writes out/d3d11.dll. SDL 3 has no
+ready-made static library for MinGW, so get-deps.sh builds it from its source
+and also needs cmake and ninja. ./pack.sh makes the release's ZIP.
+
+The mod's shaders are compiled on the player's PC by the game's own
+d3dcompiler at the first start and kept in BioShockReborn/cache.
+
+menu/build_menu.py makes src/menu_swf.h: the pages the mod adds to the game's
+menu film (needs JPEXS Free Flash Decompiler for the ActionScript). Only what
+is new is in there; the mod puts it into the player's own copy of the film
+while the game reads it. tools/make_buttons.py draws the PlayStation and
+Nintendo button pictures.
+
+
+The game
+--------
+BioshockHD.exe of the GOG version (linked to 0x10900000). The mod looks at the
+bytes of each place before it hooks or changes it, and leaves out (with a line
+in the log) what does not match. No file of the game is changed.
+
+  main.cpp      the start: DXVK or the system's DirectX 11, the hooks
+  gfx.cpp       what the engine draws: sizes, filters, switches, shadow edges
+  post.cpp      the mod's own passes (their shaders are in post_hlsl.h)
+  motion.cpp    where moving things were in the last picture, for TAA
+  display.cpp   window, fullscreen, resolution, aspect ratio
+  camera.cpp    field of view, cutscenes, head bob, camera animations
+  effects.cpp   which light, fog and dust belongs to which switch
+  input.cpp     controllers (SDL 3), gyro, vibration, mouse
+  buttons.cpp   the button pictures in the prompts
+  menu.cpp      the pages in the game's own Options menu
+  ui.cpp        the interface on wide screens; text.cpp: sharp letters
+  memory.cpp    the game's leak of menu pictures, and its copies of them
+  fixes.cpp     mistakes of the game that are put right
+  saves.cpp     backups; update.cpp: the update check
+  reflect.cpp   the engine's own names of classes and variables
+
+
+Tests
+-----
+With [Debug] dbgRemote=1 in BioShockReborn.ini the mod reads commands from
+BioShockReborn/cmd.txt and answers in out.txt: level, tp, spot, seek, pan,
+film, shot, phys, prof, mem, tour, set <setting> <value> and more (see
+remote.cpp). Without that setting none of it runs.
