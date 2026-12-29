@@ -1,6 +1,6 @@
 #include "common.h"
 #include <stddef.h>
-Settings g_cfg; bool g_freshRun = false;
+Settings g_cfg; bool g_freshRun = false; std::wstring g_original;      // where the original game of 2007 lies, if the player wrote it down (films.cpp)
 struct Key { const char* sec; const char* name; int type; size_t off; };       // type 0 int, 1 float
 #define KI(s, n) {s, #n, 0, offsetof(Settings, n)}
 #define KF(s, n) {s, #n, 1, offsetof(Settings, n)}
@@ -14,6 +14,7 @@ void SettingsLoad() {
     char ini[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, Ini().c_str(), -1, ini, MAX_PATH, nullptr, nullptr);
     g_freshRun = GetFileAttributesW(Ini().c_str()) == INVALID_FILE_ATTRIBUTES;
     for (const Key& k : kKeys) { char b[64]; if (GetPrivateProfileStringA(k.sec, k.name, "", b, 64, ini)) Put(k, b); }
+    wchar_t w[MAX_PATH] = L""; GetPrivateProfileStringW(L"Sound", L"originalGame", L"", w, MAX_PATH, Ini().c_str()); g_original = w;
 }
 void SettingsSave() {
     FILE* f = _wfopen((Ini() + L".tmp").c_str(), L"wb"); if (!f) return;
@@ -23,6 +24,7 @@ void SettingsSave() {
         if (!strcmp(k.sec, "Debug") && Text(k) == "0") continue;
         if (strcmp(sec, k.sec)) fprintf(f, "\r\n[%s]\r\n", sec = k.sec);
         fprintf(f, "%s=%s\r\n", k.name, Text(k).c_str());
+        if (!strcmp(k.name, "filmSound") && !g_original.empty()) { char b[MAX_PATH * 2] = ""; WideCharToMultiByte(CP_ACP, 0, g_original.c_str(), -1, b, sizeof b, nullptr, nullptr); fprintf(f, "originalGame=%s\r\n", b); }
     }
     const bool ok = !ferror(f); fclose(f);
     if (ok) MoveFileExW((Ini() + L".tmp").c_str(), Ini().c_str(), MOVEFILE_REPLACE_EXISTING);

@@ -20,7 +20,7 @@ for f in $MH/src/buffer.c $MH/src/hook.c $MH/src/trampoline.c $MH/src/hde/hde32.
   OBJS="$OBJS $o"
 done
 $CXX -shared -o out/d3d11-sym.dll $OBJS src/d3d11.def -static -static-libgcc -static-libstdc++ \
-  -L$SDL/lib -lSDL3 -lsetupapi -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lshell32 -luser32 -lgdi32 -ldwmapi -lpsapi -lcfgmgr32 -lhid -ldxguid \
+  -L$SDL/lib -lSDL3 -lsetupapi -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lshell32 -lshlwapi -luser32 -lgdi32 -ldwmapi -lpsapi -lcfgmgr32 -lhid -ldxguid \
   -Wl,--enable-stdcall-fixup -Wl,--kill-at
 i686-w64-mingw32-strip -o out/d3d11.dll out/d3d11-sym.dll
 ls -la out/d3d11.dll

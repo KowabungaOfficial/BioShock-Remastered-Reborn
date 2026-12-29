@@ -1,6 +1,7 @@
 // The game's engine (a much changed Unreal 2.5): what the mod reads from it and changes in it.
 #include "common.h"
 #include "engine.h"
+#include <algorithm>
 #include "menu.h"
 #include <deque>
 #include <mutex>
@@ -47,11 +48,14 @@ void ObjList(FILE* f, const std::string& what, const std::string& cls, int most)
 // ------------------------------------------------------------------ one turn of the game's main loop
 volatile DWORD g_lastTurn = 0, g_turnsSince = 0;      // turns since the last time it stood still for half a second (a level being loaded)
 void DisplayTick(); void UiTick(); void ApplyTick(); void EffectsTick(); void InputFrame(); void UpdateTick(); void IdleTick();
+volatile LONGLONG g_turnAt = 0; float g_tickMs[4], g_tickMost[4]; int g_ticks = 0;      // tests: what the mod's own work costs
 static void (__fastcall* o_Turn)(void*);
 static void __fastcall Hk_Turn(void* loop) {
+    if (g_cfg.dbgRemote) { LARGE_INTEGER q; QueryPerformanceCounter(&q); g_turnAt = q.QuadPart; }
     std::string c; { std::lock_guard<std::mutex> l(s_m); if (!s_cmds.empty()) { c = s_cmds.front(); s_cmds.pop_front(); } }
     if (!c.empty()) { std::string a; const bool ok = EngineCommand(std::wstring(c.begin(), c.end()), &a); s_answer = (ok ? "(known) " : "(not known) ") + a; InterlockedExchange(&s_answered, 1); }
     if (s_call) { s_call(); s_call = nullptr; }
+    { void CrashTick(), QuestsTick(), MaterialsTick(), SoundReverbTick(); static void (*const kT[4])() = {&CrashTick, &QuestsTick, &MaterialsTick, &SoundReverbTick}; if (!g_cfg.dbgRemote) for (auto f : kT) f(); else for (int i = 0; i < 4; ++i) { LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); kT[i](); QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const float ms = (b.QuadPart - a.QuadPart) * 1000.f / q.QuadPart; g_tickMs[i] += ms; g_tickMost[i] = std::max(g_tickMost[i], ms); if (!i) ++g_ticks; } }
     InputFrame(); UpdateTick(); MenuTick(); DisplayTick(); UiTick(); ApplyTick(); EffectsTick(); IdleTick();
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t;
     if (g_cfg.dbgRemote) { extern void PanTick(UObj*); extern UObj* Player(); if (UObj* p = Player()) PanTick(p); }
@@ -63,6 +67,7 @@ static void __fastcall Hk_TurnBare(void* loop) {
     const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; o_Turn(loop); }
 void EngineBare() { GameCodeHook(G(0x10f0a3b0), (void*)&Hk_TurnBare, (void**)&o_Turn, "the main loop"); }
 void EngineEarly() {
+    { void CrashesEarly(); CrashesEarly(); void MaterialsEarly(); MaterialsEarly(); void FilmsEarly(); FilmsEarly(); void PostCurveEarly(); PostCurveEarly(); }
     GfxEngine(); MenuEarly(); DisplayEarly(); CameraEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
     GameCodeHook(G(0x10f0a3b0), (void*)&Hk_Turn, (void**)&o_Turn, "the main loop");
 }

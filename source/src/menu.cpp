@@ -1,6 +1,8 @@
 // The mod's pages in the game's own menu. The menu is a Flash film; the pages are added to a copy of the player's own film
 // (menu_swf.h has only what is new), and here is what they show and what happens when something in them is chosen.
 #include "engine.h"
+#include "pictures.h"
+const char* FilmsStatus();
 #include "menu.h"
 #include "menu_swf.h"
 #include <math.h>
@@ -111,13 +113,13 @@ static void Restore(Page* p) { Settings was = g_cfg, def = kDefaults; for (auto&
 void Original() {      // the picture as the game was sold
     g_cfg.renderScale = 100; g_cfg.aaMode = 1; g_cfg.deepColor = 0; g_cfg.reflections = 0; g_cfg.aniso = 4; g_cfg.shadowRes = 1024; g_cfg.shadowSoft = 0; g_cfg.shadowFar = 0; g_cfg.ao = 0; g_cfg.ssr = 0; g_cfg.drawDistance = 0; g_cfg.sharpLods = 0;
     for (const char* k : {"bloom", "dof", "fog", "indoorFog", "lightShafts", "sunRays", "sunGlare", "heatHaze", "grading", "tint", "radialBlur", "gaussBlur", "screenBlood", "atmosphere", "softParticles", "headBob", "weaponSway", "camShake", "viewKick", "idleZoom", "autoCenter"}) SettingsSet(k, "1");
-    for (const char* k : {"exposure", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
+    for (const char* k : {"water", "fixMaterials", "lostTextures", "exposure", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
     g_cfg.contrast = g_cfg.saturation = g_cfg.gamma = 1.f; SettingsChanged(); SettingsSave(); }
 std::vector<std::pair<int, std::string>> ResolutionList(); std::vector<int> RefreshList(); void DisplayApply(); void DisplayRevert(); void DisplayKeep(); void CalibrateGyro(); std::vector<std::pair<std::string, std::string>> RemapList(); void RemapStart(int i); void RemapReset(); void UpdateAnswer(int a); std::string PadName();
 static DWORD s_keepUntil = 0;
 static void Build() {
     s_pages.clear(); auto P = [&](const char* id, const char* t, const char* up, std::vector<Item> i, bool list = false) { s_pages.push_back({id, t, up, std::move(i), list}); };
-    P("main", "REBORN OPTIONS", "", {Pg("DISPLAY", "display"), Pg("IMAGE QUALITY", "image"), Pg("SHADOWS AND LIGHTING", "light"), Pg("EFFECTS", "effects"), Pg("LENS AND FILM", "lens"), Pg("COLOR", "color"), Pg("CAMERA AND INTERFACE", "camera"), Pg("CONTROLLER", "pad"), Pg("GYRO AIMING", "gyro"), Pg("GAME AND UPDATES", "game")}, true);
+    P("main", "REBORN OPTIONS", "", {Pg("DISPLAY", "display"), Pg("IMAGE QUALITY", "image"), Pg("SHADOWS AND LIGHTING", "light"), Pg("EFFECTS", "effects"), Pg("LENS AND FILM", "lens"), Pg("COLOR", "color"), Pg("CAMERA AND INTERFACE", "camera"), Pg("CONTROLLER", "pad"), Pg("GYRO AIMING", "gyro"), Pg("GAME, SOUND, UPDATES", "game")}, true);
     P("display", "DISPLAY", "main", {
         Ch("Display Mode", "displayMode", "Borderless looks the same as fullscreen and changes to other programs at once.", {{DM_FULLSCREEN, "FULLSCREEN"}, {DM_BORDERLESS, "BORDERLESS"}, {DM_WINDOWED, "WINDOWED"}}),
         {K_CHOICE, "Resolution", "res", "The size of the picture in Fullscreen and Windowed. Borderless always has the size of the desktop. Render Scale draws more or less than that."},
@@ -137,7 +139,8 @@ static void Build() {
         Ch("Texture Filtering", "aniso", "Keeps floors and walls sharp at a flat angle.", {{0, "THE GAME'S"}, {2, "2x"}, {4, "4x"}, {8, "8x"}, {16, "16x"}}),
         Ch("Draw Distance", "drawDistance", "How far away small things, lights and effects are still drawn.", {{0, "THE GAME'S"}, {1, "FAR"}, {2, "HIGHEST"}}), Tg("Best Models at Any Distance", "sharpLods", "People and things keep their finest shape far away too."),
         Tg("Keep Textures Loaded", "streaming", "Textures are loaded in full from much further away, so that they do not sharpen in front of you."),
-        Tg("Real Time Reflections", "realReflections", "Mirrors, water and polished floors show the room."), Tg("Full Size Reflections", "reflections", "The game draws reflections at half size. This draws them at the full size."), Tg("Water Ripples", "ripples", "Rings on the water where something touches it."),
+        Tg("Real Time Reflections", "realReflections", "Mirrors, water and polished floors show the room."), Tg("Full Size Reflections", "reflections", "The game draws reflections at half size. This draws them at the full size."), Tg("Water Ripples", "ripples", "Rings on the water where something touches it."), Tg("Reflective Water", "water", "Water mirrors the room around it. The game shows the same fixed picture in most of its water."), Sl("Reflective Water Strength", "waterStrength", .2f, 2, .1f, "%.0f%%", "", 100),
+        Tg("Fix Wrong Textures", "fixMaterials", "The remaster gives some things the wrong texture, or none. They get the right one out of the game's own files."), Tg("Remake Lost Textures", "lostTextures", ""),
         Tg("Deep Color", "deepColor", "The world is drawn with more shades of each color, without bands in dark rooms and fog.")});
     P("light", "SHADOWS AND LIGHTING", "main", {
         Ch("Shadow Resolution", "shadowRes", "The size of the shadow maps. The game's own is 1024.", {{1024, "THE GAME'S"}, {2048, "2048"}, {4096, "4096"}, {8192, "8192"}}),
@@ -174,7 +177,8 @@ static void Build() {
         Ch("Gyro Aiming", "gyro", "Turn the controller to turn the view, like a mouse. While Aiming: with the left trigger held, or zoomed in.", {{0, "OFF"}, {1, "WHILE AIMING"}, {2, "ALWAYS"}}), Sl("Gyro Sensitivity", "gyroSens", .1f, 8, .1f, "%.2f", "1.00 turns the view exactly as far as the controller."), Sl("Vertical Share", "gyroVert", .2f, 2, .05f, "%.0f%%", "", 100),
         Ch("Gyro Space", "gyroSpace", "Player Space works however you hold the controller.", {{0, "PLAYER"}, {1, "WORLD"}, {2, "LOCAL YAW"}, {3, "LOCAL ROLL"}}), Tg("Slower With a Narrow View", "gyroAimScale", "Zooming in lowers the sensitivity in the same proportion."), Sl("Smoothing of Small Movements", "gyroSmooth", 0, 1, .05f, "%.0f%%", "", 100), Tg("Invert Across", "gyroInvertX", ""), Tg("Invert Up and Down", "gyroInvertY", ""),
         Ac("Gyro Calibration: Calibrate Now", "The gyro calibrates itself whenever the controller lies still. If the view drifts, put the controller on the table and choose this.", [] { CalibrateGyro(); s_msg = "Calibrating: leave the controller still for a few seconds."; Draw(); })});
-    P("game", "GAME AND UPDATES", "main", {
+    P("game", "GAME, SOUND, UPDATES", "main", {
+        Tg("Room Echo of 2007", "reverb", "Halls and tiled rooms echo again, with the sounds around you louder than music and radio voices, as in 2007."), Tg("Film Sound of 2007", "filmSound", ""),
         Tg("Skip the Startup Movies", "skipIntros", "From the next start on."), Tg("Quick Start", "fastStart", "The game waits up to ten seconds for its launcher at every start. With this it does not wait when the launcher does not answer."), Tg("Backups of Saved Games", "saveBackups", "The last five saves are kept a second time in the folder Save Backups, next to the game's own saves."),
         Tg("Smooth Camera Animations", "smoothAnims", "Your steps, swings and the blows you take move the view with every picture. The game moves it 60 times a second, which stutters at high frame rates."),
         Tg("Look for Updates", "updates", "A few seconds after the start the mod asks GitHub for a newer version. Nothing is downloaded or installed unless you say yes.")});
@@ -199,7 +203,7 @@ static void Draw() {
     for (int i = 0; i < kRows; ++i) { const int k = s_top + i; const bool on = !p.list && k < n; std::wstring l = L" ", v = L" "; int kind = 0, pos = 0; if (on) { const Item& q = p.items[k]; l = Wd(q.label); v = Wd(Shown(q)); kind = q.kind == K_SLIDER ? 3 : q.kind <= K_CHOICE ? 2 : 1; if (kind == 3) { l += L": " + v; v = L" "; pos = (int)lroundf((Val(q) - q.lo) / (q.hi - q.lo) * 100); pos = std::max(0, std::min(100, pos)); } }
         FILM(m, "RbRow", "%d,%d,%ls,%ls,%d", i, kind, l.c_str(), v.empty() ? L" " : v.c_str(), pos); }
     FILM(m, "RbSel", "%d,%d", p.list ? 0 : 1, s_sel - s_top);
-    std::string h = !s_msg.empty() ? s_msg : n ? p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
+    std::string h = !s_msg.empty() ? s_msg : n ? !strcmp(p.items[s_sel].key, "lostTextures") ? PicturesStatus() : !strcmp(p.items[s_sel].key, "filmSound") ? FilmsStatus() : p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
 }
 static void Sound(int n) { if (UObj* m = Movie("Pause")) FILM(m, "RbSound", "%d", n); }
 void MenuShow(const char* id) { if (s_pages.empty()) Build(); Page* p = Find(id); if (!p) return; const char* from = s_page ? s_page->id : ""; Fill(p); s_sel = s_top = 0; s_msg.clear(); for (size_t i = 0; i < p->items.size(); ++i) if (p->items[i].kind == K_PAGE && !strcmp(p->items[i].key, from)) s_sel = (int)i; s_page = p; Draw(); }

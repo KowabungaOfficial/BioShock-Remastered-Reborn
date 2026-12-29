@@ -23,7 +23,8 @@ menu/build_menu.py makes src/menu_swf.h: the pages the mod adds to the game's
 menu film (needs JPEXS Free Flash Decompiler for the ActionScript). Only what
 is new is in there; the mod puts it into the player's own copy of the film
 while the game reads it. tools/make_buttons.py draws the PlayStation and
-Nintendo button pictures.
+Nintendo button pictures. tools/textures made the pictures in
+pkg/textures (README.txt there).
 
 
 The game
@@ -45,6 +46,12 @@ in the log) what does not match. No file of the game is changed.
   ui.cpp        the interface on wide screens; text.cpp: sharp letters
   memory.cpp    the game's leak of menu pictures, and its copies of them
   fixes.cpp     mistakes of the game that are put right
+  crashes.cpp   two threads of the game that get in each other's way
+  quests.cpp    parts of the story that could get stuck, and the levels' ways
+  materials.cpp wrong and lost textures: the lists, and where they are put in
+  pictures.cpp  how a texture gets from a file into the game
+  water.cpp     water that mirrors the room
+  sound.cpp     the echo of the rooms; films.cpp: the films' sound of 2007
   saves.cpp     backups; update.cpp: the update check
   reflect.cpp   the engine's own names of classes and variables
 

@@ -1,13 +1,13 @@
 # BioShock Remastered Reborn
 
-BioShock Remastered (GOG) on modern PCs: Vulkan through DXVK, 4K, 8K and ultrawide, any frame rate, a FOV slider up to 120, render scale, a new TAA, SMAA, sharper and softer shadows, ambient occlusion, one switch for every effect, ten new pages inside the game's own Options menu, support for almost every controller with button prompts to match and gyro aiming, backups of the last five saves, an update check that asks first, and fixes for crashes and stutter.
+BioShock Remastered (GOG) on modern PCs: Vulkan through DXVK, 4K, 8K and ultrawide, any frame rate, a FOV slider up to 120, render scale, a new TAA, SMAA, sharper and softer shadows, ambient occlusion, one switch for every effect, ten new pages inside the game's own Options menu, support for almost every controller with button prompts to match and gyro aiming, backups of the last five saves, an update check that asks first, the textures, water and room echo the remaster got wrong or lost, and fixes for crashes, stutter and quests that could not be finished.
 
 > [!WARNING]
 > Claude was used to do a lot of this work.
 >
 > I just provide files and give it the vision.
 
-The mod is `d3d11.dll`, which sits next to the game, plus the `BioShockReborn` folder (DXVK for Vulkan and the controller layouts). None of the game's files is changed.
+The mod is `d3d11.dll`, which sits next to the game, plus the `BioShockReborn` folder (DXVK for Vulkan, the controller layouts and a few textures). None of the game's files is changed.
 
 
 Installation
@@ -40,11 +40,15 @@ Features
 - **Anti-aliasing:** TAA (the default), SMAA or the game's FXAA. TAA follows the camera, people, moving things and the weapon, never touches the HUD, and takes SMAA for what it has not seen before. Sharpness can be set.
 - **Shadows:** maps up to 8192 (the game's own: 1024), soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it, and shadows of things far down the room that had none.
 - **Lighting:** ambient occlusion and screen space reflections as an addition, reflections at full size, sixteen bits for each color so that dark rooms and fog have no bands.
+- **Textures:** things that had the wrong texture in the remaster, or none, have the right one again, out of the game's own files. What was lost was made anew from the remaster's own textures: two pictures, and sixteen with other colors. Nothing is upscaled. Two options turn it off.
+- **Reflective water:** water mirrors the room around it, with the lamps and walls that are really there. The game shows the same fixed picture in all of it. The strength can be set.
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
 - **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, motion blur, god rays, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
 - **Any frame rate:** the game's speed, jumps and physics are the same from 30 to 195 fps (measured). Its camera animations ran at 60 steps a second and stuttered above that; now they move with every picture.
 - **Controllers:** Xbox, PlayStation, Switch and most others through SDL 3, with their own button pictures in the game's style. Every button can be another one, and the pictures follow. Look speeds, response curves, dead zones, vibration strength, inverted look, A and B swapped, look centering slow, normal or off. The mouse keeps working next to a controller.
 - **Gyro aiming** with DualSense, DualShock 4, Switch and every other controller SDL reads a gyro from: always, or only while aiming (left trigger held, or zoomed in). Player space, world space, local yaw or local roll. At 1.00 you turn exactly as far as the controller. It calibrates itself, or with Calibrate Now.
+- **Room echo of 2007:** the remaster lost the echo of halls, tunnels and tiled rooms. It is back, with the numbers of the first game, and so is the balance: sounds around you are louder next to music and radio voices.
+- **Film sound of 2007:** the remaster's movies have more strongly compressed sound than those of the first game. When BioShock (2007) is on the same PC, the mod plays the remaster's picture with that game's sound. See [Good to know](#good-to-know).
 - **Startup:** an option skips the startup movies. The game no longer waits up to ten seconds for its launcher.
 - **Backups of the last five saves,** in the folder `Save Backups` next to the game's saves.
 - **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks: Yes loads and installs it and starts the game again, No asks again next time, Never Show Again turns the check off. Nothing is ever loaded without a Yes.
@@ -56,20 +60,42 @@ The edge of a shadow on a table, and pipes at 4K, both cut out and enlarged:
 
 ![Pipes: stairs on every edge in the original, smooth with the mod](images/edges.png)
 
-The mod keeps the look of the game. Seen as a whole picture the shadows are where they were and as dark as they were: what changes is their edges, and the shadows far down a room.
+The sign of the Fighting McDonagh's, a corner of the Fleet Hall and a wall in the Farmer's Market, cut out and enlarged (the first two are brightened, both sides alike):
+
+![The sign has white edges in the original and wooden ones with the mod; the corner wears parts of other things in the original and its own ribs with the mod; the wall is dark in the original and light plaster with the mod](images/textures.png)
+
+The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were: what changes is their edges, and the shadows far down a room.
 
 
 Fixes
 -------
 
 - **Memory:** every menu picture the game loads was kept twice and never given back. In Medical Pavilion at 4K about 1,700 MB of the game's 4 GB are free now instead of 200, so it no longer runs out of memory when the next level is loaded.
+- **Crashes on processors with more than four cores:** the known advice was to limit the game to four. That only made it less likely that two parts of the game get in each other's way at the same moment. The mod makes them wait for each other, so the game can use every core. (The test PC did not crash with or without this, so it was found in the game's code and not in a crash. If yours still does, please send `BioShockReborn.log`.)
+- **Stutter in new areas:** the known advice was to lower Texture Detail. The mod loads textures in full from six times as far away, long before you see them, and there is free memory for that now. (The test PC did not stutter either way.)
 - **Crashes** after a change of the resolution: the game went on using pictures it had already given back, and changed them while its other thread was still drawing.
-- **Langford's safe** and other containers with something for the story could be searched again with the Scrounger tonic, which could swap the only copy for something else.
+- **Langford's safe (Arcadia)** and other containers with something for the story could be searched again with the Scrounger tonic, and lose it. They cannot be searched again now while such a thing is in them.
+- **The curtain of the Fleet Hall (Fort Frolic)** closed for good after a ride with the bathysphere next to the one you came with, and Cohen's Masterpiece began again from nothing. It does not happen any more, and a save where it has happened is put right.
+- **Silas Cobb (Fort Frolic, Rapture Records):** a Big Daddy under Hypnotize could stop the fight halfway and leave the doors locked. The fight goes on by itself now.
+- **Spider Splicers (Neptune's Bounty):** the three for Peach Wilkins' photographs could be gone before you had them all. When too few are left, the missing ones come back after 15 seconds.
+- **Splicers and Little Sisters:** in several levels the way to health stations, vents and water pointed to the wrong place. The links are right again, so that splicers can find the health stations, and the water when they are on fire.
+- **Falling water** has its splash again in every level that lost it.
+- **Brightness, contrast and gamma** in the game's own options did nothing on Windows 10 and 11. They work now, in every display mode, films and menus included.
+- **Linux:** a crash can leave a file called `core` next to the game, and then it does not start any more. The mod moves it away.
 - **A connected controller** no longer turns the mouse off.
 - **16:10 screens** squeezed every menu, loading screen and the interface by 10%, and wide screens lost the top and bottom of the view.
 - **Alt+F4 and the X of the window** close the game. Without the mod they do nothing.
 - **After a crash** the game starts without asking first whether all options should be reset. It keeps them.
-- **Alt+Tab** works in every display mode, and borderless is the default, so the desktop keeps its size and colors.
+- **Fullscreen no longer minimizes itself:** borderless is the default, so the desktop keeps its size and colors, and Alt+Tab works in every display mode.
+- **Materials that did not use what was made for them.** It comes out of the remaster's own files:
+    - Neptune's Bounty and five more levels: the stainless steel of the freezers.
+    - Arcadia: the paper doors, which let a little light through again.
+- **Lost textures, made anew** from the remaster's own ones:
+    - The sign of the Fighting McDonagh's and the television in Andrew Ryan's office.
+    - The dead cats of Apollo Square, which had no texture at all.
+    - The rounded corners of the Fleet Hall's ceiling, the stands of the fossils in the Proving Grounds and loose pieces of wood, which wore the wrong part of a picture.
+    - Sixteen textures of walls, floors, ceilings and rubble that had become much darker or paler have the colors of 2007 again.
+- **The lamps of turrets** are dark until they see you, and go out when they are switched off or shot to pieces, as in 2007. In the remaster they are always lit.
 
 
 Where the options are
@@ -80,7 +106,7 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Page | Options |
 | --- | --- |
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
-| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, deep color |
+| Image Quality | Render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, reflective water and its strength, wrong textures, lost textures, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, any distance, ambient occlusion, screen space reflections |
 | Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |
@@ -88,17 +114,18 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
-| Game and Updates | Startup movies, quick start, save backups, smooth camera animations, look for updates |
+| Game, Sound, Updates | Startup movies, quick start, save backups, smooth camera animations, room echo, film sound, look for updates |
 
 
 Good to know
 -------
 
+- **Film Sound of 2007** needs the first BioShock on the same PC. Who owns the remaster on GOG or Steam usually has it too. The mod looks in the folders next to the remaster and where GOG and Steam have it installed. If it is somewhere else, write its folder into `BioShockReborn\BioShockReborn.ini`, under `[Sound]`: `originalGame=D:\Games\BioShock`. Nothing of that game is in the mod. The sound of 2007 is compressed too, only much less.
 - The movie files of the game are 1280 pixels wide. They fill the screen in their own shape, but have no more detail than that.
 - The game has no eye adaptation, color grading, motion blur or god rays of its own. Those are additions and off as they come.
 - The fog inside the rooms is very faint in the game itself. Most of the haze you see is light shafts.
 - Shadows come from the lamps the level makers chose. The engine has no others, and the mod does not add any.
-- Shadows, textures and scripts of the levels themselves are as they were made. What is known and not fixed is in [TESTS.md](TESTS.md).
+- The files of the levels stay as they are. The mod puts things right in memory while the game loads and plays them. What is known and not fixed is in [TESTS.md](TESTS.md).
 
 
 Performance
@@ -135,6 +162,7 @@ cd source
 Credits
 -------
 
+- The list of what is wrong in the remaster comes from players: [PCGamingWiki](https://www.pcgamingwiki.com/wiki/BioShock_Remastered), [MulderLoad](https://github.com/Mulderland/MulderLoad) and the descriptions of PhantomThief06's [mods on Nexus](https://www.nexusmods.com/bioshock/mods/90). No file, texture or code of those mods is in this one. Everything here was made anew from the game's own files.
 - [DXVK](https://github.com/doitsujin/dxvk) (zlib licence), [SDL 3](https://www.libsdl.org/) (zlib licence), [MinHook](https://github.com/TsudaKageyu/minhook) (BSD 2-clause), [SMAA](https://github.com/iryoku/smaa) (MIT), [GamepadMotionHelpers](https://github.com/JibbSmart/GamepadMotionHelpers) (MIT) and the controller layouts of [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) (zlib licence).
 
 BioShock Remastered Reborn is released under the MIT licence. BioShock is © Take-Two Interactive Software and 2K.

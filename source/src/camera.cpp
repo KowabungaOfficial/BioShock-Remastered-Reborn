@@ -35,7 +35,7 @@ static void __fastcall Hk_Event(UObj* self, void* e, UObj* fn, void* parms, void
     if (!fn) { o_Event(self, e, fn, parms, res); return; } const int id = fn->At<int>(0x28);
     if (id == GV<int>(0x11bfe44c)) { o_Event(self, e, fn, parms, res); Hands(self); return; }
     o_Event(self, e, fn, parms, res); }
-UObj* FindFn(UObj* o, const char* name) { for (UObj* c = ObjClass(o); c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(0x5c); p; p = p->At<UObj*>(0x44)) if (ObjName(p) == name && ObjName(ObjClass(p)) == "Function") return p; return nullptr; }
+UObj* FindFn(UObj* o, const char* name) { for (UObj* c = ObjClass(o); c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(0x5c); p; p = p->At<UObj*>(0x44)) if (!_stricmp(ObjName(p).c_str(), name) && ObjName(ObjClass(p)) == "Function") return p; return nullptr; }      // (names keep the letters of whoever wrote them first: "UnLock")
 bool CallScript(UObj* o, const char* name, void* parms) { UObj* f = o ? FindFn(o, name) : nullptr; if (!f) return false; ((void (__thiscall*)(UObj*, UObj*, void*, void*))o->vt[3])(o, f, parms, nullptr); return true; }
 // The camera's animations (steps, swings, blows, shakes) are moved on 60 times a second, whatever the frame rate: at 144 pictures a second the
 // view stands still in one and jumps in the next. With one step a picture, as long as that picture took, they are as smooth as the rest.

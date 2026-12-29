@@ -1,14 +1,39 @@
 # Tests, benchmarks and known issues
 
-Version 1.00, tested on 27 December 2026 with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.01, tested on 29 December 2026 (what is new in it) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
-Four small changes came last: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs, the benchmarks and the long watch for shadows were done before them and not repeated.
+Four small changes came last in 1.00: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs, the benchmarks and the long watch for shadows were done before them and not repeated.
 
+
+New in 1.01
+-------
+
+| Test | Result |
+| --- | --- |
+| Every core in use, and one thread of the game after the other stopped at any moment for up to 4 ms (what Windows may do to a game on a busy PC, only far more often): 15 minutes in three levels, 422,888 stops | Passed. No crash and no error of the engine. 53 times two parts of the game wanted the sound at the same moment, and the mod made one of them wait. But 7 minutes and 197,736 stops without this fix did not crash either, so the known crash was never seen on this PC. The fix is for what the game's code allows to happen |
+| Langford's safe, opened by the test and searched again as with the Scrounger tonic | Passed. The game would search it again, the mod does not let it, and what is needed is still in it |
+| Silas Cobb: a splicer of his that never comes, and Cobb dead with the doors still locked | Passed after a fix: the doors did not open in the first try |
+| The curtain of the Fleet Hall: a ride with the wrong bathysphere, and a save where it had happened | Passed |
+| Spider Splicers: one photographed, the one in the window and the one in the hotel gone | Passed after a fix: after 15 seconds the first of them was back in the halls, alive and walking, and 15 seconds later the other one |
+| Echo of the rooms, recorded in the game | Passed. In the hall of the Medical Pavilion the sounds are 1.7 times as loud next to the direct sound, as in the game of 2007. The echo of a cathedral dies away as it should. Nothing is cut off |
+| Film sound of 2007: two films put together by the mod in the game and taken apart again, one played | Passed. The picture is the remaster's, and all five sound tracks are the same as in the game of 2007, bit for bit |
+| Brightness, contrast and gamma of the game's options, in a window | Passed: the picture gets darker and brighter. In the middle, where the game starts, the mod leaves this step out |
+| Reflective Water in the Medical Pavilion, Neptune's Bounty and Arcadia | Passed by pictures, after its colors were wrong at first |
+| Textures: the same view with and without each change, compared dot by dot | Passed by pictures after a fix (rubble had holes at first). Seen to be right: the freezer steel and the paper doors of Arcadia (both small changes), the tavern's sign, Ryan's television, the dead cats, the corners of the Fleet Hall, the fossils' stands, the loose wood, and all sixteen colors. Other repairs were taken out again before the release, because the game did not need them, nothing changed on the screen, or they were wrong (black marble that came out as plain black) |
+| 40 places of a freshly loaded level one after the other, 80 in all | Farmer's Market: one picture took 21 ms, all others less than 20. Apollo Square: none over 20 ms. With Keep Textures Loaded off it was the same, so the known stutter was not seen on this PC |
+| Health stations, vents and water for splicers and Little Sisters, and the splash of falling water | The links are set right when a level is loaded, as the log says (in the Medical Pavilion 5 stations, 1 vent and 56 ways in water, in Fort Frolic 11, 5 and 19). No splicer was watched while he used one, and the splashes were not compared |
+| Lamps of turrets | Passed by pictures after two fixes: ten turrets that had not seen anybody were dark in 16 pictures of 16, and lit in 24 of 24 without the mod's lamp. The lamp of one that shoots is lit. A quick save and load in between works |
+| Stress with 1.01, Vulkan: 8, 5 and 6 minutes of random settings, places, walks, shots and level changes, the last with the finished file | Passed. No crash and no error of the engine. 884 settings, 211 places, 154 shots, 25 levels, never less than 1,490 MB of memory free |
+| The same three levels one after the other, five times | Passed: 1,770 MB free at first, 1,712, 1,712, 1,706 and 1,706 MB after that |
+| The mod's own work for all of this | 0.003 ms a picture, and 5 to 50 ms once while a level is loaded |
+| Menu: every page and line of it with the keyboard, a controller and the mouse | Passed: 498 checks with the keyboard, 518 with the mouse, 494 with the test controller, none failed |
 
 Benchmarks
 -------
+
+These were made with version 1.00. Reflective Water, new in 1.01, takes about 0.05 ms of the graphics card for each picture (measured at one place in Neptune's Bounty).
 
 3840x2160, no limit, no vertical sync, three places in each level, frames per second. "The game alone" is the game without the mod's work, at its own highest settings, with only the counting added.
 
@@ -109,11 +134,10 @@ In the mod, by these tests:
 Not fixed, and why
 -------
 
-- **Movies** are 1280 pixels wide files with compressed sound. They fill the screen in their own shape, with no more detail than they have.
+- **Wrong textures that stay wrong.** Some of the known ones were looked at and left alone, because putting back what they should have changed nothing one could see, or took the shine away: the pillars, a floor border and the signs of the Medical Pavilion, suitcases, the poster "Evolution in a Bottle", and the glow of the tram, the consoles in Hephaestus, the electric buckshot and the splicers' flashlights.
+- **Movies** are 1280 pixels wide. They fill the screen in their own shape, with no more detail than they have. Their better sound of 2007 needs that game on the same PC, and it is compressed as well: 94 to 184 kbit a second instead of 71 to 139.
 - **Shadows** come only from the lamps the level makers chose, and from one side of a wall. The engine has no others. A lamp that flickers also makes its shadows flicker.
 - **Light shafts and most fog** are flat pictures in the level, not light. They can be turned off, not turned into real light.
-- **Mistakes in the levels and scripts** that players know of are still there: the curtains in Fort Frolic, the Hypnotize plasmid at Rapture Records, the photo of a Spider Splicer that does not count. They sit in the game's own scripts, which the mod does not change.
-- **Reverb** that the first version of the game had with EAX is not in the remaster's sound engine.
 - **Memory:** the game is a 32-bit program. It has 4 GB, whatever the PC has.
 
 
@@ -123,9 +147,9 @@ Not tested
 - **Real controllers.** All controller tests used a controller made in software. Vibration, gyro and pictures on a real DualSense, DualShock 4, Xbox or Switch controller were not tried.
 - **Linux and the Steam Deck.** The steps in the README come from how Wine and Proton work, not from a test.
 - **Other graphics cards** (GeForce, Arc, older Radeons), other versions of Windows and screens larger than 4K. 8K was only drawn, on a 4K screen.
+- **The file `core`** of a crash on Linux. The mod moves it away, but this was not tried there.
 - **Loading a real release.** There was none yet to load. The check, the question and the installing were tested each by itself.
 - **These switches were not seen at work,** because the tests did not find a place or a moment where the game uses the effect: sun rays, sun glare, atmospheric effects, radial blur, gaussian blur, blood and water on the screen, idle animations.
-- **Containers with something for the story.** The fix is in, but no such container was searched twice in a test.
 - **Real cutscenes on ultrawide.** The lock was tested with a faked scene, and the start of the game was looked at in 21:9.
 - **The whole game.** The levels were tested one by one for minutes each, not played from start to end.
 - **The first minutes on a new PC,** when the graphics driver has not yet kept any shaders. Short stutters are to be expected then.

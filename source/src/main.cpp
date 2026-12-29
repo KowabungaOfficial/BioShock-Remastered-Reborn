@@ -157,6 +157,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     CreateDirectoryW(g_modDir.c_str(), nullptr);
     s_log = _wfopen((g_modDir + L"BioShockReborn.log").c_str(), L"w");
     Log("%s %s starting in %ls", BSR_NAME, BSR_VERSION, path);
+    // Wine and Proton leave the memory of a crash behind as a file called "core". The game takes it for its own package Core and does not start any more until it is gone
+    { const std::wstring c = g_gameDir + L"core"; char h[4] = {}; if (FILE* f = _wfopen(c.c_str(), L"rb")) { const size_t n = fread(h, 1, 4, f); fclose(f); if (n == 4 && !memcmp(h, "\x7f" "ELF", 4)) Log(MoveFileExW(c.c_str(), (g_modDir + L"core.dump").c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED) ? "What a crash under Wine left behind (core) was moved to BioShockReborn\\core.dump" : "A file called core is in the way and cannot be moved"); } }
     SettingsLoad();
     if (g_cfg.dbgPassthrough) { Log("Debug pass-through: the mod is inactive"); if (g_cfg.dbgRemote) RemoteStart(); return TRUE; }
     s_active = true; g_isGame = DetectGame();

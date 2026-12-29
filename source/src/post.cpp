@@ -27,7 +27,7 @@ extern "C" HRESULT WINAPI BsrCompile(const char* src, size_t n, const char* entr
     return hr;
 }
 ID3D11PixelShader* g_shadowPs = nullptr;
-enum Pass { P_COPY, P_SMAAIN, P_EDGE, P_WEIGHT, P_TAA, P_SMAABLEND, P_AO, P_AOBLUR, P_AOAPPLY, P_RESIZE, P_FINAL, P_BRIGHT, P_BLUR, P_MOTION, P_SSR, P_SSRPUT, P_RAYS, P_METER, P_AOZ, P_FILL, P_N };
+enum Pass { P_COPY, P_SMAAIN, P_EDGE, P_WEIGHT, P_TAA, P_SMAABLEND, P_AO, P_AOBLUR, P_AOAPPLY, P_RESIZE, P_FINAL, P_BRIGHT, P_BLUR, P_MOTION, P_SSR, P_SSRPUT, P_RAYS, P_METER, P_AOZ, P_FILL, P_CURVE, P_N };
 static ID3D11PixelShader* s_ps[P_N]; static ID3D11VertexShader* s_vs; static volatile LONG s_shadersReady = 0; static ID3D11Device* s_dev = nullptr;
 static const char* kSmaaDefs = "#define SMAA_CUSTOM_SL\n#define SMAA_RT_METRICS float4(cS.zw, cS.xy)\n#define SMAA_PRESET_ULTRA\n#define SMAA_INCLUDE_VS 1\n#define SMAA_INCLUDE_PS 1\n#define SMAATexture2D(tex) Texture2D tex\n#define SMAATexturePass2D(tex) tex\n"
     "#define SMAASampleLevelZero(tex, coord) tex.SampleLevel(sL, coord, 0)\n#define SMAASampleLevelZeroPoint(tex, coord) tex.SampleLevel(sP, coord, 0)\n#define SMAASampleLevelZeroOffset(tex, coord, offset) tex.SampleLevel(sL, coord, 0, offset)\n#define SMAASample(tex, coord) tex.SampleLevel(sL, coord, 0)\n"
@@ -37,7 +37,7 @@ static DWORD WINAPI CompileAll(LPVOID d) {
     auto make = [&](int i, const std::string& src) { ID3DBlob* b = nullptr; std::string e; if (FAILED(BsrCompile(src.c_str(), src.size(), "main", "ps_5_0", nullptr, &b, &e))) { Log("Shader %d: %s", i, e.c_str()); ++bad; return; } if (FAILED(dev->CreatePixelShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, &s_ps[i]))) ++bad; b->Release(); };
     { ID3DBlob* b = nullptr; std::string e; if (SUCCEEDED(BsrCompile(kVs, sizeof kVs - 1, "main", "vs_5_0", nullptr, &b, &e))) { dev->CreateVertexShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, &s_vs); b->Release(); } else { Log("Vertex shader: %s", e.c_str()); ++bad; } }
     const std::string C = kCommon, S = C + kSmaaDefs + kSmaaLib;
-    make(P_COPY, C + kCopy); make(P_SMAAIN, C + kSmaaIn); make(P_TAA, C + kTaa); make(P_SMAABLEND, C + kSmaaBlend); make(P_AO, C + kAo); make(P_AOZ, C + kAoZ); make(P_FILL, C + "float4 main(V i) : SV_Target { return cP; }"); make(P_AOBLUR, C + kAoBlur); make(P_AOAPPLY, C + kAoApply); make(P_RESIZE, C + kResize); make(P_FINAL, C + kFinal); make(P_BRIGHT, C + kBright); make(P_BLUR, C + kBlur); make(P_MOTION, C + kMotion); make(P_SSR, C + kSsr); make(P_SSRPUT, C + kSsrPut); make(P_RAYS, C + kRays); make(P_METER, C + kMeter); { ID3DBlob* b = nullptr; std::string e; if (SUCCEEDED(BsrCompile(kShadow, sizeof kShadow - 1, "main", "ps_5_0", nullptr, &b, &e))) { dev->CreatePixelShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, &g_shadowPs); b->Release(); } else Log("Shadow filter: %s", e.c_str()); }
+    make(P_COPY, C + kCopy); make(P_SMAAIN, C + kSmaaIn); make(P_TAA, C + kTaa); make(P_SMAABLEND, C + kSmaaBlend); make(P_AO, C + kAo); make(P_AOZ, C + kAoZ); make(P_FILL, C + "float4 main(V i) : SV_Target { return cP; }"); make(P_CURVE, C + "Texture2D t0 : register(t0); float4 main(V i) : SV_Target { float4 c = t0.Load(int3(i.p.xy, 0)); return float4(saturate(pow(max(c.rgb, 0), cP.x) * cP.y + cP.z), c.a); }"); make(P_AOBLUR, C + kAoBlur); make(P_AOAPPLY, C + kAoApply); make(P_RESIZE, C + kResize); make(P_FINAL, C + kFinal); make(P_BRIGHT, C + kBright); make(P_BLUR, C + kBlur); make(P_MOTION, C + kMotion); make(P_SSR, C + kSsr); make(P_SSRPUT, C + kSsrPut); make(P_RAYS, C + kRays); make(P_METER, C + kMeter); { ID3DBlob* b = nullptr; std::string e; if (SUCCEEDED(BsrCompile(kShadow, sizeof kShadow - 1, "main", "ps_5_0", nullptr, &b, &e))) { dev->CreatePixelShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, &g_shadowPs); b->Release(); } else Log("Shadow filter: %s", e.c_str()); }
     make(P_EDGE, S + "\nTexture2D t0 : register(t0);\nfloat4 main(V i) : SV_Target { float4 o[3]; SMAAEdgeDetectionVS(i.uv, o); return float4(SMAAColorEdgeDetectionPS(i.uv, o, t0), 0, 0); }\n");
     make(P_WEIGHT, S + "\nTexture2D t0 : register(t0); Texture2D t1 : register(t1); Texture2D t2 : register(t2);\nfloat4 main(V i) : SV_Target { float2 px; float4 o[3]; SMAABlendingWeightCalculationVS(i.uv, px, o); return SMAABlendingWeightCalculationPS(i.uv, px, o, t0, t1, t2, 0); }\n");
     if (!bad) InterlockedExchange(&s_shadersReady, 1); Log("The mod's shaders: %s after %lu ms", bad ? "some failed" : "ready", GetTickCount() - t0); return 0;
@@ -87,7 +87,7 @@ static void Set(Ctx* c) { D3D11_MAPPED_SUBRESOURCE m; if (SUCCEEDED(c->Map(s_cb,
 static void Common(Ctx* c) { c->IASetInputLayout(nullptr); c->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST); c->VSSetShader(s_vs, nullptr, 0); c->PSSetConstantBuffers(0, 1, &s_cb); c->PSSetSamplers(0, 2, s_sm); c->OMSetDepthStencilState(s_noZ, 0); c->RSSetState(s_rs); c->OMSetBlendState(nullptr, nullptr, ~0u); }
 void GpuMark(Ctx* c, const char* name);
 static void Go(Ctx* c, Pass p, std::initializer_list<ID3D11RenderTargetView*> out, UINT w, UINT h, std::initializer_list<ID3D11ShaderResourceView*> in) {
-    static const char* const kPass[] = {"P_COPY", "P_SMAAIN", "P_EDGE", "P_WEIGHT", "P_TAA", "P_SMAABLEND", "P_AO", "P_AOBLUR", "P_AOAPPLY", "P_RESIZE", "P_FINAL", "P_BRIGHT", "P_BLUR", "P_MOTION", "P_SSR", "P_SSRPUT", "P_RAYS", "P_METER", "P_AOZ", "P_FILL"}; GpuMark(c, kPass[p]);
+    static const char* const kPass[] = {"P_COPY", "P_SMAAIN", "P_EDGE", "P_WEIGHT", "P_TAA", "P_SMAABLEND", "P_AO", "P_AOBLUR", "P_AOAPPLY", "P_RESIZE", "P_FINAL", "P_BRIGHT", "P_BLUR", "P_MOTION", "P_SSR", "P_SSRPUT", "P_RAYS", "P_METER", "P_AOZ", "P_FILL", "P_CURVE"}; GpuMark(c, kPass[p]);
     ID3D11ShaderResourceView* none[8] = {}; c->PSSetShaderResources(0, 8, none); ID3D11RenderTargetView* r[4] = {}; int n = 0; for (auto* x : out) r[n++] = x; c->OMSetRenderTargets(n, r, nullptr); ID3D11ShaderResourceView* s[8] = {}; int k = 0; for (auto* x : in) s[k++] = x; c->PSSetShaderResources(0, 8, s);
     D3D11_VIEWPORT v = {0, 0, (float)w, (float)h, 0, 1}; c->RSSetViewports(1, &v); c->PSSetShader(s_ps[p], nullptr, 0); s_c.O[0] = (float)w; s_c.O[1] = (float)h; s_c.O[2] = 1.f / w; s_c.O[3] = 1.f / h; Set(c); c->Draw(3, 0);
 }
@@ -112,15 +112,25 @@ static bool Far(Ctx* c, UINT w, UINT h) {
     UINT a = w, b = h; for (int i = 0; i < 5; ++i) { s_c.P[0] = (float)a; s_c.P[1] = (float)b; s_c.P[2] = i ? 0.f : 1.f; a = std::max(1u, i ? a / 2 : std::max(16u, w / 2)); b = std::max(1u, i ? b / 2 : std::max(16u, h / 2)); Go(c, P_AOZ, {s_farR[i]}, a, b, {i ? s_farIn[i - 1] : s_depthS}); }
     return true; }
 static bool AoOn() { return g_cfg.ao > 0; }
+static int s_aoAt = -1;      // the picture for which s_cur and the distances were made
 void PostAo(Ctx* c) {
     if (g_cfg.ssr && g_f.camOk && Start()) { StateKeep k(c); CapNote("the mod: reflections"); ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); if (HdrView() && DepthNow(c)) { Common(c); SceneConsts(); s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; Mirrors(c); } }
     if (!AoOn() || !g_f.camOk || !Start()) return; StateKeep k(c); CapNote("the mod: ambient occlusion"); const UINT w = g_rW, h = g_rH; if (!HdrView() || !Need(s_ao[0], w, h, DXGI_FORMAT_R16G16_FLOAT) || !Need(s_ao[1], w, h, DXGI_FORMAT_R16G16_FLOAT) || !Need(s_cur, g_rW, g_rH, g_tex[TR_HDR]->fmt)) return;
     ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); if (!DepthNow(c)) return; Common(c); SceneConsts(); if (!Far(c, w, h)) return;
     s_c.P[0] = 48.f; s_c.P[2] = 6000.f; s_c.Q[3] = g_cfg.dbgAo & 2 ? 1.f : 0.f; s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; Go(c, P_AO, {s_ao[0].r}, w, h, {s_depthS, s_farS});
     s_c.P[0] = (float)w; s_c.P[1] = (float)h; s_c.P[2] = 1; s_c.P[3] = 0; Go(c, P_AOBLUR, {s_ao[1].r}, w, h, {s_ao[0].s}); s_c.P[2] = 0; s_c.P[3] = 1; Go(c, P_AOBLUR, {s_ao[0].r}, w, h, {s_ao[1].s});
-    c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex);
+    c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex); s_aoAt = g_f.index;
     s_c.P[2] = 4000.f; s_c.P[3] = 2000.f; s_c.Q[0] = std::max(0.f, std::min(2.f, g_cfg.aoStrength)); s_c.Q[2] = g_cfg.dbgAo & 1 ? 1.f : 0.f; if (!(g_cfg.dbgAo & 1)) c->OMSetBlendState(s_mul, nullptr, ~0u); Go(c, P_AOAPPLY, {HdrView()}, g_rW, g_rH, {s_ao[0].s, s_cur.s});
 }
+const char* PostCommon() { return kCommon; }
+// what the water looks at: the light and the distances of everything solid, once a picture, and the camera (water.cpp)
+bool PostWaterSource(Ctx* c, ID3D11ShaderResourceView*& light, ID3D11ShaderResourceView*& depth, ID3D11Buffer*& consts, ID3D11SamplerState** sm) {
+    static int at = -1; static ID3D11Buffer* cb = nullptr; static ID3D11Device* of = nullptr; if (!Start() || !g_tex[TR_HDR]) return false; if (of != s_dev) { of = s_dev; REL(cb); D3D11_BUFFER_DESC b = {(sizeof(Consts) + 15) & ~15u, D3D11_USAGE_DYNAMIC, D3D11_BIND_CONSTANT_BUFFER, D3D11_CPU_ACCESS_WRITE, 0, 0}; s_dev->CreateBuffer(&b, nullptr, &cb); } if (!cb) return false;
+    if (at != g_f.index || !s_cur.t || !s_depthS || s_cur.w != (UINT)g_rW || s_cur.h != (UINT)g_rH) {
+        if (s_aoAt != g_f.index || !s_cur.t) { if (!Need(s_cur, g_rW, g_rH, g_tex[TR_HDR]->fmt) || !DepthNow(c)) return false; c->CopyResource(s_cur.t, g_tex[TR_HDR]->tex); }
+        Mat inv; if (!MatInv(g_f.vp, inv)) return false; const Consts keep = s_c; SceneConsts(); for (int i = 0; i < 16; ++i) { s_c.M[i] = (float)inv.m[i / 4][i % 4]; s_c.N[i] = (float)g_f.vp.m[i / 4][i % 4]; } const double k = inv.m[3][2]; for (int i = 0; i < 3; ++i) s_c.R[i] = (float)(k != 0 ? inv.m[i][2] / k : 0);
+        s_c.P[0] = std::max(0.f, std::min(4.f, g_cfg.waterStrength)); s_c.Q[1] = g_cfg.aaMode == 3 ? (float)(g_f.index % 8) : 0.f; s_c.Q[2] = 1.f; D3D11_MAPPED_SUBRESOURCE m; const bool ok = SUCCEEDED(c->Map(cb, 0, D3D11_MAP_WRITE_DISCARD, 0, &m)); if (ok) { memcpy(m.pData, &s_c, sizeof s_c); c->Unmap(cb, 0); } s_c = keep; if (!ok) return false; at = g_f.index; }
+    light = s_cur.s; depth = s_depthS; consts = cb; sm[0] = s_sm[0]; sm[1] = s_sm[1]; return true; }
 static bool SmaaWeights(Ctx* c) {
     if (!Need(s_sIn, g_rW, g_rH, DXGI_FORMAT_R8G8B8A8_UNORM) || !Need(s_edge, g_rW, g_rH, DXGI_FORMAT_R8G8_UNORM) || !Need(s_weight, g_rW, g_rH, DXGI_FORMAT_R8G8B8A8_UNORM)) return false; const float z[4] = {};
     Go(c, P_SMAAIN, {s_sIn.r}, g_rW, g_rH, {s_cur.s}); c->ClearRenderTargetView(s_edge.r, z); Go(c, P_EDGE, {s_edge.r}, g_rW, g_rH, {s_sIn.s}); c->ClearRenderTargetView(s_weight.r, z); Go(c, P_WEIGHT, {s_weight.r}, g_rW, g_rH, {s_edge.s, s_area, s_search}); return true;
@@ -169,6 +179,16 @@ void PostFinal(Ctx* c) {
 void PostDim(Ctx* c, int x, int y, int w, int h) {
     if (!c || !Start() || (w >= g_bbW && h >= g_bbH)) return; StateKeep k(c); ID3D11RenderTargetView* b = BackView(); if (!b) return; Common(c); ID3D11ShaderResourceView* none[8] = {}; c->PSSetShaderResources(0, 8, none); c->OMSetRenderTargets(1, &b, nullptr); c->OMSetBlendState(s_mul, nullptr, ~0u); c->PSSetShader(s_ps[P_FILL], nullptr, 0); for (float& v : s_c.P) v = .4f; Set(c);
     const int r[2][4] = {{0, 0, w < g_bbW ? x : g_bbW, h < g_bbH ? y : g_bbH}, {w < g_bbW ? x + w : 0, h < g_bbH ? y + h : 0, g_bbW, g_bbH}}; for (auto& q : r) { D3D11_VIEWPORT v = {(float)q[0], (float)q[1], (float)(q[2] - q[0]), (float)(q[3] - q[1]), 0, 1}; if (v.Width < 1 || v.Height < 1) continue; c->RSSetViewports(1, &v); c->Draw(3, 0); } }
+// The game's own brightness setting. The game sends it to the screen as a table of colors, which Windows only takes from a program that has the screen for itself, and since Windows 10 often not even then:
+// the slider moved, and nothing happened. The same curve is laid over the finished picture instead, menus and films included, in every display mode. In the middle, where the game comes with it, nothing changes.
+static float* s_client = nullptr;      // brightness, contrast, gamma, as the game keeps them
+static bool ReadClient(float* v) { return s_client && ReadMem((uint32_t)(uintptr_t)s_client, v, 12) && v[0] >= 0 && v[0] <= 1 && v[1] >= 0 && v[1] <= 1 && v[2] >= .2f && v[2] <= 5; }
+static void (__fastcall* o_Gamma)(void*, void*, uint8_t*);
+static void __fastcall Hk_Gamma(void* dev, void* e, uint8_t* view) { extern bool DisplayManaged(); uint8_t* c = view ? *(uint8_t**)(view + 0x1c) : nullptr; if (c) s_client = (float*)(c + 0x98); if (!DisplayManaged()) o_Gamma(dev, e, view); else if (float v[3]; ReadClient(v)) { static float was[3]; if (memcmp(was, v, 12)) { memcpy(was, v, 12); Log("The game's brightness %.3f, contrast %.3f, gamma %.3f", v[0], v[1], v[2]); } } }
+void PostCurveEarly() { GameCodeHook(G(0x10de6f30), (void*)&Hk_Gamma, (void**)&o_Gamma, "the game's brightness"); }
+void PostCurve(Ctx* c) {
+    float v[3]; if (!c || !ReadClient(v)) return; if (fabsf(v[0] - .5f) < .002f && fabsf(v[1] - .5f) < .002f && fabsf(v[2] - 1) < .002f) return; if (!Start() || !BackView()) return; StateKeep k(c); TexInfo* t = g_tex[TR_BACK]; if (!Need(s_pic, t->w, t->h, t->fmt)) return; ID3D11RenderTargetView* none = nullptr; c->OMSetRenderTargets(1, &none, nullptr); Common(c); c->CopyResource(s_pic.t, t->tex);
+    s_c.P[0] = 1 / v[2]; s_c.P[1] = v[1] + .5f; s_c.P[2] = (v[0] - .5f) * .5f - v[1] * .5f + .25f; Go(c, P_CURVE, {BackView()}, t->w, t->h, {s_pic.s}); }
 void PostFrame() { if (++s_sinceLost > 3) s_fresh = true; }
 bool PostJitter(float& x, float& y) {
     if (!TaaWanted() || !s_shadersReady || !g_cfg.taaJitter) return false; auto hal = [](int i, int b) { float f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i /= b; } return r; }; const int i = g_f.index % 16 + 1; x = hal(i, 2) - 0.5f; y = hal(i, 3) - 0.5f; return true; }

@@ -1,4 +1,4 @@
-BioShock Remastered Reborn 1.00
+BioShock Remastered Reborn 1.01
 ================================
 
 Modern PC fixes and options for BioShock Remastered (GOG).
@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.00 -> 1.01)
+  Update Available (1.01 -> 1.02)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -51,8 +51,8 @@ sent. When there is one, the main menu asks once:
                     place, and the game starts again. Settings and saved games
                     are not touched
   No                it asks again after the next start
-  Never Show Again  it does not look any more. The page Game and Updates turns
-                    it on again
+  Never Show Again  it does not look any more. The page Game, Sound, Updates
+                    turns it on again
 Nothing is ever downloaded or installed without your Yes.
 
 
@@ -60,8 +60,24 @@ SAVED GAMES
 -----------
 Each time the game saves, the mod keeps a copy. The last five are in
 Documents\BioshockHD\Bioshock\Save Backups, Backup 1 is the newest. To go back
-to one, copy it to the folder SaveGames next to it. The page Game and Updates
-turns this off.
+to one, copy it to the folder SaveGames next to it. The page Game, Sound,
+Updates turns this off.
+
+
+
+FILM SOUND OF 2007
+------------------
+The remaster's movies have more strongly compressed sound than those of the
+game of 2007. When that game (BioShock, not Remastered) is on this PC, the mod
+plays the remaster's picture with its sound. It looks in the folders next to
+the remaster and where GOG and Steam have it installed. If it is somewhere
+else, write its folder into BioShockReborn\BioShockReborn.ini:
+
+  [Sound]
+  originalGame=D:\Games\BioShock
+
+The page Game, Sound, Updates says whether it was found. Nothing of that game
+is in the mod.
 
 
 WHEN SOMETHING IS WRONG

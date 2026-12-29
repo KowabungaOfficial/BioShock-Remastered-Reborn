@@ -29,5 +29,6 @@ ShaderInfo* ShaderRead(const void* code, size_t n, int stage) {
     s->shadowMul = s->Var("shadowFadeDistance") >= 0; s->fogT = (int16_t)s->Var("fogTransform"); s->distort = (int16_t)s->Var("distortionStrength"); s->softFade = (int16_t)s->Var("invBackFadeDistance"); s->bloomA = (int16_t)s->Var("bloomAlpha"); s->maxScale = (int16_t)s->Var("maxScale"); s->coneEdge = (int16_t)s->Var("edgeOpacityScale"); s->coneFace = (int16_t)s->Var("facingOpacityScale");
     s->tBloom = (int8_t)s->Tex("s_bloom"); s->tK = (int8_t)s->Tex("s_toneMapK"); s->tLut = (int8_t)s->Tex("s_toneControlMap"); s->tShadowMask = (int8_t)s->Tex("s_shadowMask");
     if (stage == 1 && s->kind == SK_POST) s->post = s->Var("FocalDepth") >= 0 ? PK_DOF : s->Var("DoubleVisionSpinSpeed") >= 0 ? PK_DOUBLE : s->Var("NightVisionBrightness") >= 0 ? PK_NIGHT : s->Var("SaturationLevel") >= 0 || s->Var("Toning") >= 0 ? PK_DESAT : s->Var("ManualToneMapExposure") >= 0 ? PK_TONE : s->Tex("s_framebuffer") >= 0 ? PK_RADIAL : PK_NONE;
+    bool WaterIs(const ShaderInfo*); s->water = WaterIs(s); if (s->water && s->code.empty()) s->code.assign((const uint8_t*)code, (const uint8_t*)code + n);
     return s;
 }
