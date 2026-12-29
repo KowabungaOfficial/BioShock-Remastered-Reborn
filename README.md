@@ -90,10 +90,10 @@ Fixes
 - **Materials that did not use what was made for them.** It comes out of the remaster's own files:
     - Neptune's Bounty and five more levels: the stainless steel of the freezers.
     - Arcadia: the paper doors, which let a little light through again.
+    - Apollo Square: the dead cats, which had no texture at all. Theirs was in the files, but nothing pointed to it.
+    - The rounded corners of the Fleet Hall's ceiling, the stands of the fossils in the Proving Grounds and loose pieces of wood, which wore the wrong part of a picture.
 - **Lost textures, made anew** from the remaster's own ones:
     - The sign of the Fighting McDonagh's and the television in Andrew Ryan's office.
-    - The dead cats of Apollo Square, which had no texture at all.
-    - The rounded corners of the Fleet Hall's ceiling, the stands of the fossils in the Proving Grounds and loose pieces of wood, which wore the wrong part of a picture.
     - Sixteen textures of walls, floors, ceilings and rubble that had become much darker or paler have the colors of 2007 again.
 - **The lamps of turrets** are dark until they see you, and go out when they are switched off or shot to pieces, as in 2007. In the remaster they are always lit.
 
