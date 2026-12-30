@@ -74,17 +74,23 @@ Features
 - **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks once, with both versions: Update Available (1.03 → 1.04). Yes loads the release, installs it and starts the game again, with every setting and save as it was. No asks again after the next start. Never Show Again turns the check off, until you turn it on again on the page Game, Sound, Updates. Nothing is ever loaded or installed without a Yes.
 
 
-The edge of a shadow on a table, and pipes at 4K, both cut out and enlarged:
+The sign of the Medical Pavilion at 4K, cut out and enlarged:
 
-![The edge of a shadow: jagged streaks in the original, smooth with the mod](images/shadows.png)
+![The snakes of the sign: stairs on every edge in the original, smooth with the mod](images/edges.png)
 
-![Pipes: stairs on every edge in the original, smooth with the mod](images/edges.png)
+The floor of the Medical Pavilion at 4K, cut out:
+
+![Big stones on a bare floor in the original; with the mod the small stones between them are there from this distance, too](images/details.png)
 
 The floor show poster and a corner of the Fleet Hall in Fort Frolic, a stone wall in Olympus Heights and the paper doors of Arcadia (all in the game, some brightened, both sides alike):
 
-![The poster is pale in the original and bright orange with the mod; the corner wears parts of other things in the original and herringbone with the mod; the wall is dark and broken in the original and light stone with golden rails with the mod; the doors are gray in the original and lit from behind with the mod](images/textures.png)
+![The poster is pale in the original and bright orange with the mod; the corner wears parts of other things in the original and herringbone with the mod; the wall is dark and broken in the original and light stone with golden rails and a band of golden fans with the mod; the doors are gray in the original and lit from behind with the mod](images/textures.png)
 
-The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were: what changes is their edges, and the shadows far down a room.
+The wallpaper of Robertson's Tobaccoria in Fort Frolic, the ceiling of Andrew Ryan's office and the sign of the Fighting McDonagh's in Neptune's Bounty (the first two brightened, both sides alike):
+
+![The wallpaper is brown with a different pattern in the original and gray green with rows of drops with the mod; the ceiling is dull and some of its tiles stick out in the original, warm and flat with the mod; the leaves around the sign are flat in the original and shine like metal with the mod](images/textures2.png)
+
+The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were. Their edges are a little softer, and things far down a room have shadows, too.
 
 
 Fixes
@@ -117,7 +123,7 @@ Fixes
     - Loose pieces of wood, which wore the wrong part of a picture.
 - **Lost textures, made anew** from the remaster's own ones:
     - Fort Frolic: the rounded corners of the Fleet Hall have their herringbone again, and Robertson's Tobaccoria its gray green wallpaper. The floor show posters are bright orange again, and the man on them calls out to you.
-    - Olympus Heights, Apollo Square and the Proving Grounds: light stone walls with fine cracks and golden rails.
+    - Olympus Heights, Apollo Square and the Proving Grounds: light stone walls with cracks, brown dirt and golden rails, and a band of golden fans, shells and arches at the bottom.
     - Andrew Ryan's office: the star pattern of the ceiling in its warm wood, with all tiles lying flat, and the television.
     - Arcadia: the light behind the paper doors.
     - Neptune's Bounty: the sign of the Fighting McDonagh's with its glowing leaves.

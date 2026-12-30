@@ -12,7 +12,7 @@ New in 1.03
 
 | Test | Result |
 | --- | --- |
-| The remade textures (poster, corner of the Fleet Hall, stand of the fossils, paper doors, wallpaper, stone wall, wooden ceiling, tavern sign): the same frozen view with the texture of 2007, with the remaster's and with the new one, each level loaded anew for it | Passed by pictures: 15 views, same place and light. Measured in the game, the colors of wallpaper, corner and stone wall are within 3 of 255 of those of 2007. The poster and the paper doors are a little brighter |
+| The remade textures (poster, corner of the Fleet Hall, stand of the fossils, paper doors, wallpaper, stone wall, wooden ceiling, tavern sign): the same frozen view with the texture of 2007, with the remaster's and with the new one, each level loaded anew for it | Passed by pictures: 15 views, same place and light. Measured in the game, the colors of wallpaper and corner are within 3 of 255 of those of 2007, the stone wall within 5, its golden band equal. The poster and the paper doors are a little brighter |
 | The repairs on things that never move, which 1.02 left out: posters, rubble, curved walls, pillars in the laboratories | Passed by pictures in 22 places |
 | Programs of the graphics card that are missing for the new textures | None, in every level loaded |
 | Five levels one after the other, three times | Passed: 1,654, 1,623 and 1,616 MB of memory free after each round |

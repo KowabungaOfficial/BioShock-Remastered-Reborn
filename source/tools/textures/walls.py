@@ -80,6 +80,8 @@ def stone():
     rows=((int(.0685*N),int(.3575*N)),(int(.4125*N),int(.7030*N))); xs=(0,int(N/3),int(2*N/3),N)
     # which of the Remaster's nine stones, and whether it is turned over: broken corners come to lie under the dirt at the edges or are filled
     pick=(((0,0,0,0),(1,0,1,0),(0,2,0,1)),((2,2,1,1),(1,1,0,1),(0,1,1,1))); fine=noise(N,96,21,5,.7); mid=noise(N,24,22,5,.6); big=noise(N,5,23,4); warmth=sm(.45,.78,noise(N,4,25,4)); spots=noise(N,300,24,3,.9); dust=noise(N,512,26,2,.8); mt=lum(grain(tile(seam(src('4-Recreation','Rec_Theater.thea_arch_column')[40:500,1255:1870,:3],50),N,N),30,.5,1.6)); blot=noise(N,9,27,6,.62)
+    lie=lambda c,q,o,g:cv2.resize(noise(N,c,q,o,g)[:,:N//2],(N,N),interpolation=cv2.INTER_CUBIC); eq=lambda z:np.clip((z-z.mean())/z.std()*.2+.5,0,1)      # lying clouds, twice as wide as high
+    cloud=eq(lie(26,71,7,.80)*.66+noise(N,220,72,3,.8)*.34); mott=eq(lie(44,73,6,.74)); pale=eq(lie(64,74,5,.78)); pits=eq(np.maximum(eq(blur(noise(N,512,75,1),1.6)),eq(blur(noise(N,230,77,1),2.2))-.04)*.9+noise(N,512,78,2,.8)*.1); nest=eq(noise(N,13,76,4,.6))
     for j,(y0,y1) in enumerate(rows):
         for i in range(3):
             x0,x1=xs[i],xs[i+1]; h,wd=y1-y0,x1-x0; r_,c_,fx,fy=pick[j][i]; a=t[r_*683+14:r_*683+14+655,c_*683+14:c_*683+14+655]; n=tn[r_*683+14:r_*683+14+655,c_*683+14:c_*683+14+655].copy()
@@ -90,11 +92,11 @@ def stone():
             sat=a.max(2)-a.min(2); bad=((sat<13)&(lum(a)<62))|(lum(a)<34); bad=cv2.morphologyEx(bad.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5))); bad=cv2.dilate(bad,np.ones((13,13))); a8=cv2.inpaint(np.clip(a,0,255).astype(np.uint8)[...,::-1].copy(),bad,5,cv2.INPAINT_TELEA)[...,::-1].astype(np.float32); bs=blur(bad.astype(np.float32),3)[...,None]; good=np.roll(np.roll(a,h//3,0),wd//3,1); gb=np.roll(np.roll(bad,h//3,0),wd//3,1); d=a8/np.maximum(blur(a8,40),8); d2=good/np.maximum(blur(good,40),8); d=np.where((bs>.02)&(gb[...,None]==0),d*(1-bs)+(d2*d/np.maximum(blur(d,4),.2))*bs,d); d=np.clip(d,.45,1.45)
             vein=np.clip(1-lum(d),0,1); d=lum(d)[...,None]*(.85+.15*d/np.maximum(lum(d)[...,None],.1))
             ty=(np.arange(h)+.5)/h; tt=np.repeat(ty[:,None],wd,1); f=fine[y0:y1,x0:x1]; m=mid[y0:y1,x0:x1]; b=big[y0:y1,x0:x1]; e=np.minimum(tt,1-tt)
-            base=A(192,160,113) if j==0 else (A(177,142,97),A(183,148,102),A(163,130,89))[i]; ff=base*(.93+.17*b)[...,None]; warm=warmth[y0:y1,x0:x1]; ff=ff*(1+warm[...,None]*A(.03,-.02,-.10)+(1-warm[...,None])*A(.005,-.005,.0)); C=ff*d**1.35
+            base=A(192,160,113) if j==0 else (A(177,142,97),A(183,148,102),A(163,130,89))[i]; ff=base*(.93+.17*b)[...,None]; warm=warmth[y0:y1,x0:x1]; ff=ff*(1+warm[...,None]*A(.03,-.02,-.10)+(1-warm[...,None])*A(.005,-.005,.0)); mo=mott[y0:y1,x0:x1][...,None]-.5; pa=pale[y0:y1,x0:x1][...,None]-.5; ff=ff*(1+mo*A(.10,-.03,-.30)+pa*A(.30,.30,.33)); C=ff*d**1.35
             # dirt that comes out of the rails, above and below, and speckles
-            reach=(.27,.19) if j==0 else (.16,.27); sp_=spots[y0:y1,x0:x1]; du=dust[y0:y1,x0:x1]; bl=blot[y0:y1,x0:x1]; dirt=np.zeros((h,wd),np.float32)
-            for k,ed in ((0,tt),(1,1-tt)): z=ed/reach[k]*(.70+.75*(1-m)); dirt=np.maximum(dirt,np.clip(1.12-z,0,1)**1.15*(.62+.38*sm(.30,.62,f*.5+sp_*.5-.10*z)))
-            more=(.16,.18,.40)[i] if j==0 else (.66,.52,.92)[i]; patch=sm(.62-.30*more,.92-.25*more,bl*.6+m*.4)*(.35+.65*more); fleck=sm(.60-.16*dirt-.08*more,.72,sp_*.6+du*.4); dirt=np.clip(dirt+patch*(.20+.42*sm(.35,.62,f)),0,1); dirt=np.clip(dirt+fleck*(.20+.65*dirt+.35*more),0,1); tone=A(.215,.205,.190)*(.8+.5*f[...,None])+A(.05,.02,.0)*bl[...,None]; C=C*(1-dirt[...,None]*(1-tone*(.75+.5*d)))
+            reach=(.27,.19) if j==0 else (.16,.27); sp_=spots[y0:y1,x0:x1]; du=dust[y0:y1,x0:x1]; bl=blot[y0:y1,x0:x1]; cl=cloud[y0:y1,x0:x1]; pi_=pits[y0:y1,x0:x1]; ne=nest[y0:y1,x0:x1]; dirt=np.zeros((h,wd),np.float32)
+            for k,ed in ((0,tt),(1,1-tt)): z=ed/reach[k]*(.30+1.35*(1-cl)); dirt=np.maximum(dirt,sm(.18,.90,1.12-z)*(.56+.30*sm(.25,.70,cl)+.16*f))
+            more=(.12,.10,.30)[i] if j==0 else (.58,.50,.90)[i]; patch=sm(.66-.22*more,.98-.18*more,cl*.72+ne*.28)*(.25+.65*more); pit=sm(.80-.10*more,.90-.08*more,pi_)*sm(.34-.20*more,.68,ne); dirt=1-(1-dirt)*(1-patch*.95)*(1-pit*(.62+.20*more)); tone=A(.215,.205,.190)*(.8+.5*f[...,None])+A(.05,.02,.0)*bl[...,None]; C=C*(1-dirt[...,None]*(1-tone*(.75+.5*d)))
             cr=cracks(h,wd,(4,4,3,3,4,4)[j*3+i],100+j*3+i,(1.35,1.7,1.1,1.1,1.25,1.2)[j*3+i]); halo=blur(cr,3.5); hal2=np.clip(blur(cr,9)*1.6,0,1); C=C*(1-cr[...,None]*A(.70,.76,.84)-np.clip(halo*1.1,0,1)[...,None]*A(.24,.30,.38)-hal2[...,None]*A(.10,.13,.17)).clip(.06,1)
             jx=np.minimum(np.arange(wd)+.5,wd-np.arange(wd)-.5); joint=np.clip(1.6-jx/2.6,0,1); jo=np.repeat(joint[None],h,0); C*=(1-.9*jo)[...,None]; C*=(1-.35*np.exp(-jx/16.))[None,:,None]
             O[y0:y1,x0:x1]=C; X[y0:y1,x0:x1]=n*(1-bs)*.8; Hh[y0:y1,x0:x1]=1-.55*cr-.9*jo-.10*dirt; n=n*np.clip((jx-6)/14,0,1)[None,:,None]; X[y0:y1,x0:x1]=n*(1-bs)*.8; S[y0:y1,x0:x1]=np.clip((jx-5)/16,0,1)[None]*np.clip(78*(1-dirt)*(1-.8*cr)*(1-vein),0,255)*(1-jo)
@@ -112,18 +114,26 @@ def stone():
     top=.0665
     for c in (.02,.21,.40,.60,.79):
         dx=abs((u-c+.5)%1-.5); r=np.hypot(dx,np.maximum(v-top,0)*1.05)/.0275; k=(v>top)&(r<1.12); s=(.62*np.exp(-((r-.88)/.10)**2)+.46*np.exp(-((r-.55)/.10)**2)+.40*np.exp(-((r-.18)/.13)**2)+.10)*patina; al=np.clip((1.10-r)*18,0,1)*(v>top); O[:]=O*(1-al[...,None])+brass(s*(r<1.02))*al[...,None]; Hh[:]=Hh*(1-al)+(.7+s)*al; X*=(1-al)[...,None]; met=np.maximum(met,al); rs=np.where(al>.5,s,rs)
-    # the fans: wide ones that open upward, and slim shells between them. Drawn for this mod
-    f0,f1=.7640,.9290; k=(v>=f0)&(v<f1); s=np.full((N,N),.035,np.float32); hh=np.zeros((N,N),np.float32)
+    # the fans fill the band: wide ones that open upward stand on pairs of arches, and stepped shells fill what is left between them. Only thin dark lines part them. Drawn for this mod
+    f0,f1=.7640,.9290; k=(v>=f0)&(v<f1); s=np.full((N,N),.02,np.float32); hh=np.zeros((N,N),np.float32); t=np.clip((v-f0)/(f1-f0),0,1); px=1/N; wide=.1165-.120*t; tone=np.random.default_rng(77)
+    def ridge(z,lo=.26,hi=.70): return np.where(abs(z)<1,(lo+hi*np.clip(1-abs(z),0,1)**.75),0)
     for c in (.125,.375,.625,.875):
-        dx=u-c; o=1.02; r=np.hypot(dx,v-o)      # lines meet far below, so the ribs open softly
-        a=np.arctan2(dx,o-v); half=.44; w_=np.clip(1-abs(a)/half,0,1); rib=a/half*4.5; z=abs((rib+.5)%1-.5)*2; ins=(abs(a)<half)&(v<.9290-.062*np.clip(1-abs(dx)/.055,0,1)); g=(np.clip(1-z,0,1)**.7)*(.30+.75*np.exp(-((v-.785)/.055)**2)); s=np.where(ins&k,g,s); hh=np.where(ins&k,.4+.6*np.sqrt(np.clip(1-z*z,0,1)),hh)
-        for q in (-1,1):      # a pair of small arches at its foot
-            ex=(dx-q*.024)/.0215; top2=.868; rr=np.where(v<top2+.0215,np.hypot(ex,(v-top2-.0215)/.0215),abs(ex)); kk=(rr<1)&(v>top2)&k; g=.75*np.exp(-((rr-.80)/.13)**2)+.45*np.exp(-((rr-.25)/.25)**2)+.06; s=np.where(kk,g,s); hh=np.where(kk,g,hh)
+        dx=u-c; q=dx/np.maximum(wide,.004); ins=(abs(q)<1)&(t<.80); rib=q*3.5; n=np.floor(rib+.5); z=(rib-n)*2; gap=np.clip((1-abs(z))*np.maximum(wide,.004)/3.5/2/(1.6*px),0,1); br=np.interp(n,range(-4,5),tone.uniform(.72,1.12,9)); g=ridge(z)*gap*br*(.58+.52*np.exp(-((t-.10)/.30)**2)); s=np.where(ins&k,g,s); hh=np.where(ins&k,.35+.6*np.sqrt(np.clip(1-z*z,0,1)),hh)
+        for q_ in (-1,1):      # two arches, one in the other, with a bright heart
+            R=.0243; ex=(dx-q_*(R+.0004))/R; top2=.8600; yy=np.where(v<top2+R*1.25,(v-top2-R*1.25)/(R*1.25),0); rr=np.hypot(ex,yy); kk=(rr<1.10)&(v>top2-.004)&k; b1,b2=tone.uniform(.8,1.1,2); g=np.where(rr<.40,(.62+.28*(1-rr/.4))*b1,np.where((rr>.50)&(rr<.70),.52*b2,np.where((rr>.78)&(rr<.985),.40*b2,.02))); s=np.where(kk,g,s); hh=np.where(kk,np.where(rr<.40,.9,np.where((rr>.50)&(rr<.70),.75,np.where((rr>.78)&(rr<.985),.55,.05))),hh)
     for c in (0.,.25,.5,.75):
-        dx=(u-c+.5)%1-.5; o=.950; a=np.arctan2(dx,o-v); r=np.hypot(dx,o-v); half=.30; rib=a/half*2.5; z=abs((rib+.5)%1-.5)*2; edge=.171-.010*z**2-.040*(abs(a)/half)**2; ins=(abs(a)<half)&(r<edge)&(v<.925); rim=np.exp(-((edge-r)/.006)**2); g=(np.clip(1-z,0,1)**.8)*(.35+.5*sm(.06,.17,r))+.35*rim; bd=(abs(a)<half+.05)&(r<edge+.008)&(v<.9290); s=np.where(bd&k,.02,s); hh=np.where(bd&k,0,hh); s=np.where(ins&k,g,s); hh=np.where(ins&k,.4+.6*np.sqrt(np.clip(1-z*z,0,1)),hh)
-    s=blur(s,1.0)*patina*.95; hh=blur(hh,1.6); K=k[...,None]; O=np.where(K,brass(s)*np.clip(1-.7*np.exp(-(v-f0)*N/9)-.6*np.exp(-(f1-v)*N/7),0,1)[...,None],O); Hh=np.where(k,.3+hh,Hh); X=np.where(K,0,X); met=np.maximum(met,k*1.); rs=np.where(k,s,rs)
+        dx=(u-c+.5)%1-.5; open_=1.5-.5*t; room=np.where(t<.58,.125-wide-.0065,.125-.0495-.0045)
+        for l in (3,2,1,0):      # from the outer leaves to the middle one, which lies on top
+            for side in ((-1,1) if l else (1,)):
+                xb=0 if l==0 else .0222+(l-1)*.0160; hw=(.0098 if l==0 else .0078)*open_; ax=xb*open_; z=(dx*side-ax)/hw; tt={0:.085,1:.255,2:.415,3:.565}[l]; lift=.085*np.clip(z,-1,1)**2 if l==0 else .055*np.clip(z+.35,-1.35,1.35)**2; in_=(abs(z)<1)&(t>tt+lift)&k; b=tone.uniform(.80,1.12); g=(ridge(z,.30,.62) if l else ridge(z,.42,.60))*b*(.70+.36*np.exp(-((t-tt-.16)/.30)**2))*np.clip((1-abs(z))*hw/(1.5*px),0,1); rim=np.exp(-((t-tt-lift)/.020)**2)
+                if l==0:      # the middle leaf has a frame of its own
+                    fr=(abs(dx)<hw*1.36)&(t>tt-.040+.075*(abs(dx)/hw/1.36)**2)&k; s=np.where(fr,.40*(1-.0*t)+.12*rim,s); hh=np.where(fr,.62,hh); ln=(abs(dx)<hw*1.10)&(t>tt-.010+.080*(abs(dx)/hw/1.1)**2)&k; s=np.where(ln,.02,s); hh=np.where(ln,.05,hh); hw2=hw*.94; z=dx/hw2; in_=(abs(z)<1)&(t>tt+.022+.085*np.clip(z,-1,1)**2)&k; g=ridge(z,.42,.60)*b*np.clip((1-abs(z))*hw2/(1.5*px),0,1)*(.72+.34*np.exp(-((t-.30)/.32)**2))
+                s=np.where(in_,g+.10*rim*(l>0),s); hh=np.where(in_,.4+.6*np.sqrt(np.clip(1-z*z,0,1)),hh)
+    s=blur(s,1.0)*patina*.95; hh=blur(hh,1.3); K=k[...,None]; O=np.where(K,brass(s)*np.clip(1-.6*np.exp(-np.clip(v-f0,0,1)*N/8)-.55*np.exp(-np.clip(f1-v,0,1)*N/6),0,1)[...,None],O); Hh=np.where(k,.3+hh,Hh); X=np.where(K,0,X); met=np.maximum(met,k*1.); rs=np.where(k,s,rs)
     O=np.where((met>.5)[...,None],O*(.30+.70*mt**1.3)[...,None],O)
-    see('stone',O); pst('stone',O); hb=blur(Hh,1.2); pst('stone_norm',normal(hb,5.5*np.where(met>.5,1.,.7),X))
+    # the dirt of then on all of the metal: brown and green stains, grime that gathers in the grooves and runs down, dark specks where the gold is gone
+    m1=noise(N,34,61,6,.70); m2=noise(N,11,62,6,.62); m3=noise(N,17,63,5,.62); run=cv2.resize(noise(N,120,64,4,.6)[:128],(N,N),interpolation=cv2.INTER_LINEAR); low_=np.clip(1-np.clip(rs,0,1)*1.3,0,1); hue=np.stack([np.interp(m3,[.25,.5,.75],c) for c in ((.95,1.,1.01),(1.,1.,.97),(.88,1.,.93))],2); wearing=np.clip(.50+1.05*m1,.50,1.20)*(.74+.52*noise(N,230,65,3,.8)); grit=noise(N,230,65,3,.8); fleck=sm(.62,.76,dust*.50+grit*.30+m1*.20); grime=np.clip(sm(.46,.80,m2*.60+run*.40+low_*.12)*.66+fleck*(.35+.45*sm(.35,.65,m2)),0,.88); band=((v>=f0)&(v<f1)); wearing=np.where(band,wearing*.90,wearing); grime=np.where(band,np.clip(grime*1.18,0,.9),grime); M=O*hue*wearing[...,None]; M=M*(1-grime[...,None])+A(24,18,9)*(.7+.6*m1[...,None])*grime[...,None]; O=np.where((met>.5)[...,None],M,O); rs=np.where(met>.5,np.where(band,rs*1.30,rs)*(.55+.45*wearing)*(1-.75*grime),rs)
+    see('stone',O); pst('stone',O); hb=blur(Hh,1.2); pst('stone_norm',normal(hb,5.5*np.where(met>.5,np.where((v>=f0)&(v<f1),1.7,1.),.7),X))
     sp=S[...,None]*A(1,1,1); g=np.clip((rs-.20)*2.0,0,1)[...,None]*A(255,240,150); sp=np.where((met>.5)[...,None],g,sp); sp=cv2.resize(sp.astype(np.float32),(1024,1024),interpolation=cv2.INTER_AREA); pst('stone_shine',sp); return O
 # ------------------------------------------------------------------ the wallpaper of Robertson's Tobaccoria: rows of drops that hook into each other, in the gray green and the light brown of then. Drawn for this mod; paper and stains are the Remaster's
 def paper():
