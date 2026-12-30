@@ -84,13 +84,15 @@ The floor of the Medical Pavilion at 4K, cut out:
 
 **The Reborn textures are faithful to the artwork of the original 2007 game:** its colors, patterns and materials, at a quality that fits the remaster. They aren't copies. They were made anew for this mod, mostly from the remaster's own textures, and nothing from the 2007 game's files is included.
 
-The floor show poster and a corner of the Fleet Hall in Fort Frolic, a stone wall in Olympus Heights and the paper doors of Arcadia (all in the game, some brightened, both sides alike):
+From left to right: the remaster, the texture of the original 2007 game, and Reborn. All three were taken in the remaster from the same spot in the same light, so only the textures are different. Dark ones are brightened, all three alike.
 
-![The poster is pale in the remaster and bright orange with the mod; the corner wears parts of other things in the remaster and herringbone with the mod; the wall is dark and broken in the remaster and light stone with golden rails and a band of golden fans with the mod; the doors are gray in the remaster and lit from behind with the mod](images/textures.png)
+The floor show poster and a corner of the Fleet Hall in Fort Frolic, a stone wall in Olympus Heights and the paper doors of Arcadia:
 
-The wallpaper of Robertson's Tobaccoria in Fort Frolic, the ceiling of Andrew Ryan's office and the sign of the Fighting McDonagh's in Neptune's Bounty (the first two brightened, both sides alike):
+![Three pictures each: the remaster, 2007 and Reborn. The poster is bright orange in 2007 and with Reborn, and pale in the remaster; the corner has herringbone in 2007 and with Reborn, and parts of other things in the remaster; the wall is light stone with golden rails and fans in 2007 and with Reborn, and dark and broken in the remaster; the doors are lit from behind in 2007 and with Reborn, and gray in the remaster](images/textures.png)
 
-![The wallpaper is brown with a different pattern in the remaster and gray green with rows of drops with the mod; the ceiling is dull and some of its tiles stick out in the remaster, warm and flat with the mod; the leaves around the sign are flat in the remaster and shine like metal with the mod](images/textures2.png)
+The wallpaper of Robertson's Tobaccoria in Fort Frolic, the ceiling of Andrew Ryan's office and the sign of the Fighting McDonagh's in Neptune's Bounty:
+
+![Three pictures each: the remaster, 2007 and Reborn. The wallpaper is gray green with rows of drops in 2007 and with Reborn, and brown with a different pattern in the remaster; the ceiling is warm and flat in 2007 and with Reborn, and dull with some tiles sticking out in the remaster; the leaves around the sign shine like metal in 2007 and with Reborn, and are flat in the remaster](images/textures2.png)
 
 The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were. Their edges are a little softer, and things far down a room have shadows, too.
 
