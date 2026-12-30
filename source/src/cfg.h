@@ -30,7 +30,7 @@ struct Settings {
     int pad = 1, padPrompts = 0, padSwapAB = 0, padMapLo = 0x76543210, padMapHi = (int)0xfedcba98, padInvertY = 0, rawMouse = 1; float padSensX = 1.f, padSensY = 1.f; int padCurve = 1; float padDeadL = 0.12f, padDeadR = 0.10f, padDeadT = 0.12f; float rumble = 1.f; int aimAssist = 1;
     int gyro = 0; float gyroSens = 1.f, gyroVert = 1.f; int gyroSpace = 0, gyroAimScale = 1, gyroInvertX = 0, gyroInvertY = 0; float gyroSmooth = 0.f;
     // Game
-    int fixMaterials = 1, textures = 1, water = 1; float waterStrength = 1.f;      // textures: 0 the Remaster's, where the wrong ones are pointed to the right ones in the game's files, and none made for this mod; 1 Reborn's; 2 those of the original game of 2007, out of the player's own copy
+    int textures = 1, water = 1; float waterStrength = 1.f;      // textures: 0 the Remaster's, where the wrong ones are pointed to the right ones in the game's files, and none made for this mod; 1 Reborn's; 2 those of the original game of 2007, out of the player's own copy
     // Sound
     int reverb = 1, filmSound = 1;
     // Game

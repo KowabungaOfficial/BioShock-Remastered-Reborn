@@ -63,7 +63,7 @@ Features
     - **Original 2007:** the world as in the first game, with its textures, materials, models, characters, weapons, lamps and stored light. It is read out of your own copy of BioShock (2007), so that game has to be on the same PC. With another choice everything is as before, and your saved games go with all three. See [Good to know](#good-to-know).
 - **Reflective water:** water mirrors the room around it, with the lamps and walls that are really there. The game shows the same fixed picture in all of it. The strength can be set.
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
-- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, heat haze, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, eye adaptation, motion blur, god rays, sun glare, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
+- **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, heat haze, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, eye adaptation, motion blur, god rays, sun glare, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. Whatever you do not want can be switched off by itself, and Restore Defaults on each page brings the mod's own values back.
 - **Any frame rate:** the game's speed, jumps and physics are the same from 30 to 195 fps (measured). Its camera animations ran at 60 steps a second and stuttered above that; now they move with every picture.
 - **Controllers:** Xbox, PlayStation, Switch and most others through SDL 3, with their own button pictures in the game's style. Every button can be another one, and the pictures follow. Look speeds, response curves, dead zones, vibration strength, inverted look, A and B swapped, look centering slow, normal or off. The mouse keeps working next to a controller.
 - **Gyro aiming** with DualSense, DualShock 4, Switch and every other controller SDL reads a gyro from: always, or only while aiming (left trigger held, or zoomed in). Player space, world space, local yaw or local roll. At 1.00 you turn exactly as far as the controller. It calibrates itself, or with Calibrate Now.
@@ -155,11 +155,11 @@ In the game: Options, then Reborn Options, in the main menu or the pause menu.
 | Page | Options |
 | --- | --- |
 | Display | Display mode, resolution, refresh rate, aspect ratio, vertical sync, frame rate limit, renderer, performance display |
-| Image Quality | Textures (Reborn, Remaster or Original 2007), render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, reflective water and its strength, wrong textures, deep color |
+| Image Quality | Textures (Reborn, Remaster or Original 2007), render scale, anti-aliasing, TAA sharpness, sharpening, texture filtering, draw distance, best models, keep textures loaded, reflections, water ripples, reflective water and its strength, deep color |
 | Shadows and Lighting | Shadow resolution, edges, softness, detailed far shadows, ambient occlusion, screen space reflections |
 | Effects | Bloom, depth of field, fog, indoor fog, atmosphere, light shafts, sun rays, sun glare, heat haze, eye adaptation, color tint, radial and gaussian blur, blood on the screen, soft particles, motion blur, god rays |
 | Lens and Film | Halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion |
-| Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature, restore the original look |
+| Color | Color grading, brightness, contrast, gamma, saturation, vibrance, temperature |
 | Camera and Interface | Field of view, weapon field of view, cutscene lock, look centering, idle animations, head bob, weapon sway, camera shake, recoil, interface at the sides and its size |
 | Controller | Button prompts, button layout, swap A and B, look speeds, response curve, dead zones, vibration, aim assist, raw mouse |
 | Gyro Aiming | When, sensitivity, space, slower with a narrow view, smoothing, calibrate now |
@@ -179,8 +179,8 @@ Good to know
 -------
 
 - **Original 2007 and Film Sound of 2007** need the first BioShock on the same PC. Who owns the remaster on GOG or Steam usually has it too. The mod looks in the folders next to the remaster and where GOG and Steam have it installed. If it is somewhere else, write its folder into `BioShockReborn\BioShockReborn.ini`, under `[Sound]`: `originalGame=D:\Games\BioShock`. Nothing of that game is in the mod, and none of its files is changed. The sound of 2007 is compressed too, only much less.
-- **A new choice under Textures needs a restart of the game.** When you leave the page Image Quality with another choice, the menu asks: Yes closes the game and starts it again with the new textures, No keeps the ones you had. Save first, because progress since your last save is lost. Fix Wrong Textures works the same way.
-- **What Original 2007 leaves as it is in the remaster:** how the game plays (enemies, items, physics, controls), the menus and the HUD, the films and the sounds. Effects that start in the course of the game mostly look like 2007 too, but a few small ones exist only in one of the two games. The museum, the challenge rooms and the main menu are not in the first game and look as with Reborn. The mod's own picture options (shadows, anti-aliasing, reflections and the rest) keep working; for the plain picture press Restore the Original Look on the page Color, and answer No when it asks for a restart. With Yes the textures become the remaster's untouched ones.
+- **A new choice under Textures needs a restart of the game.** When you leave the page Image Quality with another choice, the menu asks: Yes closes the game and starts it again with the new textures, No keeps the ones you had. Save first, because progress since your last save is lost.
+- **What Original 2007 leaves as it is in the remaster:** how the game plays (enemies, items, physics, controls), the menus and the HUD, the films and the sounds. Effects that start in the course of the game mostly look like 2007 too, but a few small ones exist only in one of the two games. The museum, the challenge rooms and the main menu are not in the first game and look as with Reborn. The mod's own picture options (shadows, anti-aliasing, reflections and the rest) keep working. Switch off what you do not want.
 - The movie files of the game are 1280 pixels wide. They fill the screen in their own shape, but have no more detail than that.
 - The game has no eye adaptation, color grading, motion blur, god rays or sun glare of its own. Those are additions. They are off as they come, and the color values change nothing until you move them.
 - Sun Rays are the rays that come down through the sea. You see them at the very start of the game, in the sea after the crash.
@@ -194,7 +194,7 @@ Performance
 
 Radeon RX 9070 XT, 3840x2160, no limit, frames per second, the average of three places in each level. "The game alone" is the game at its own highest settings:
 
-| Level | The game alone | Mod, original look | Mod, its own settings | The same with DirectX 11 |
+| Level | The game alone | Mod, its additions off | Mod, its own settings | The same with DirectX 11 |
 | --- | --- | --- | --- | --- |
 | Medical Pavilion | 748 | 736 | 241 | 239 |
 | Arcadia | 721 | 590 | 194 | 199 |
@@ -203,7 +203,7 @@ Radeon RX 9070 XT, 3840x2160, no limit, frames per second, the average of three 
 | Apollo Square | 631 | 562 | 200 | 200 |
 | Free of the game's 4 GB | 192 to 269 MB | 1,483 to 1,700 MB | 1,483 to 1,700 MB | 1,313 to 1,422 MB |
 
-The mod's own settings cost frames because they draw more: larger and softer shadows, ambient occlusion, TAA and SMAA, full size reflections. Restore the Original Look on the page Color takes most of that back. The free memory is there with any settings: running out of it is what the game crashes from.
+The mod's own settings cost frames because they draw more: larger and softer shadows, ambient occlusion, TAA and SMAA, full size reflections. Switching these off takes most of that back. The free memory is there with any settings: running out of it is what the game crashes from.
 
 All tests and numbers: [TESTS.md](TESTS.md).
 

@@ -17,7 +17,6 @@ The option Textures with its three choices: Reborn, Remaster and Original 2007. 
 | Original 2007 next to the first game itself: six places in four levels (Medical Pavilion, Neptune's Bounty, Fort Frolic, Arcadia), the camera at the same spot in both games | Passed by pictures: the same walls, floors, things, plants, posters, lamps, light and mist. What differs is the picture itself, which is drawn with the mod's settings |
 | All 14 levels in Original 2007, 24 pictures each at six places, next to the same views with Reborn | Passed by pictures: nothing black, missing or without its texture. Walls, floors and ceilings that go together: more than 99 of 100 in every level that was counted |
 | Changing the choice: the question about the restart, in the main menu and in a level | Passed. No keeps the textures, and so does going back. Yes starts the game again with the new ones: Reborn to Original 2007, Original 2007 to Remaster, Reborn to Remaster. The same quick save was loaded after each restart and looks as it should |
-| Restore the Original Look, with No to its question about the restart | Passed: the picture is the original one, the textures stay |
 | Saved games: saved with each choice and loaded with each other one, in the Medical Pavilion | Passed by pictures, and by reading the files: what a game saved with Original 2007 says about lamps and shapes is what the remaster says, and it names nothing of the first game |
 | Saved with Original 2007, loaded with Reborn, loaded with Original 2007 again, in twelve levels | Passed: no crash |
 | Loading a level with Original 2007 | 6 to 10 seconds in 15 levels, the first one 12. Medical Pavilion, the same way with both: 9.0 seconds, 7.7 with Reborn. A quick load: 7.5 seconds, 6.1 with Reborn |
@@ -25,7 +24,7 @@ The option Textures with its three choices: Reborn, Remaster and Original 2007. 
 | Memory with the same level loaded again and again | Grows by a few MB with each loading, with Reborn as well (about 6 MB with Original 2007, 3 MB with Reborn). Not enough to matter in a long evening: 1,759 MB were still free after 11 loadings |
 | Stress, Vulkan: random settings, choices of Textures, places, walks, shots, level changes, quick saves and quick loads | Passed: 10 minutes, no crash. 283 settings, 66 places, 79 walks, 34 shots, 29 pauses, 16 levels, 19 changes of the weapon, 15 saves, never less than 1,229 MB of memory free |
 | Twelve levels one after the other right after that, without closing the game: 29 quick saves and 36 quick loads, each with another choice | Passed: no crash, 1,075 MB of memory free at the end |
-| Remaster next to the untouched remaster and to Reborn, nine things in six levels | Passed by pictures. The dead cats, the freezer steel, the black marble, the corners of the Fleet Hall and the stands of the fossils get what is in the game's own files. The tavern sign, the floor show poster, the wallpaper and the television are as in the untouched remaster. With Fix Wrong Textures off as well, nothing at all is changed |
+| Remaster next to the untouched remaster and to Reborn, nine things in six levels | Passed by pictures. The dead cats, the freezer steel, the black marble, the corners of the Fleet Hall and the stands of the fossils get what is in the game's own files. The tavern sign, the floor show poster, the wallpaper and the television are as in the untouched remaster. |
 | Remaster and Reborn changed back and forth while the black marble is in view | Passed by pictures: each time the right one |
 | Hands, wrench and pistol with Original 2007 | Passed by pictures: they are the first game's. The other weapons were not looked at one by one |
 | The option in the menu, clicked through all three choices in the pause menu | Passed: each shows its own text, and the choice is kept in the settings |
@@ -36,7 +35,7 @@ One crash was not explained: an earlier build crashed once in a stress run, at a
 
 The tests in this list changed the choice while the game ran, which the menu does not allow any more: it always restarts the game. That is easier on the game than what was tested.
 
-Last of all the option moved to the top of the page Image Quality, and Remaster was changed so that it uses none of the remade textures. After that the menu, all three choices in several levels and a stress run of four minutes were tested again: no crash, no error of the engine. The long tests above were not repeated. The restart came at the very end and was tested as the list says.
+Last of all the option moved to the top of the page Image Quality, and Remaster was changed so that it uses none of the remade textures. After that the menu, all three choices in several levels and a stress run of four minutes were tested again: no crash, no error of the engine. The long tests above were not repeated. Then came the restart, tested as the list says. At the very end the settings Fix Wrong Textures and Restore the Original Look went out: the fixes are always on now. The menu, the restart, the start with the settings of 1.03 and a stress run of two minutes with four levels were tested once more with the finished file: no crash.
 
 Found and fixed before the release: the first way of saving with Original 2007 left a broken saved game, and the lists of a level could name textures that were gone, which crashed the game while saving. Both are why the tests above save so often.
 
@@ -53,7 +52,7 @@ New in 1.03
 | Programs of the graphics card that are missing for the new textures | None, in every level loaded |
 | Five levels one after the other, three times | Passed: 1,654, 1,623 and 1,616 MB of memory free after each round |
 | Stress with 1.03, Vulkan: random settings, places, walks, shots and level changes | Passed with the finished file: 8 minutes, no crash and no error of the engine. 350 settings, 89 places, 86 walks, 58 shots, 34 pauses, 14 levels, 33 changes of the weapon, never less than 1,332 MB of memory free |
-| Fix Wrong Textures and Remake Lost Textures (since 1.04 part of the option Textures), off and on | Passed by pictures: walls and wallpaper change at once, things that never move (posters, the corner of the Fleet Hall) after the next loading. The help text says so now, the only change after the tests |
+| Fix Wrong Textures and Remake Lost Textures (settings of 1.03; since 1.04 the fixes are always on), off and on | Passed by pictures: walls and wallpaper change at once, things that never move (posters, the corner of the Fleet Hall) after the next loading. The help text says so now, the only change after the tests |
 
 The menu, the controllers, DirectX 11, the update and the saves are as in 1.02 and were not tested again.
 
@@ -114,11 +113,11 @@ New in 1.01
 Benchmarks
 -------
 
-The mod's numbers were made with 1.02, the game's alone with 1.00, both with the game's own field of view of 100. (The numbers of 1.00 for the mod were made with a field of view of 75, so they were made again.) They were made with the file before the last one. The last one only adds the guard against two threads meeting, and with and without it one place gave the same: 231 and 231 frames a second with the mod's settings, 678 and 682 with the original look, 227 and 228 with DirectX 11. Reflective Water takes about 0.05 ms of the graphics card for each picture (measured at one place in Neptune's Bounty).
+The mod's numbers were made with 1.02, the game's alone with 1.00, both with the game's own field of view of 100. (The numbers of 1.00 for the mod were made with a field of view of 75, so they were made again.) They were made with the file before the last one. The last one only adds the guard against two threads meeting, and with and without it one place gave the same: 231 and 231 frames a second with the mod's settings, 678 and 682 with its additions off, 227 and 228 with DirectX 11. Reflective Water takes about 0.05 ms of the graphics card for each picture (measured at one place in Neptune's Bounty).
 
 3840x2160, no limit, no vertical sync, three places in each level, frames per second. "The game alone" is the game without the mod's work, at its own highest settings, with only the counting added.
 
-| Level | The game alone | Mod, original look | Mod, its own settings | The same with DirectX 11 |
+| Level | The game alone | Mod, its additions off | Mod, its own settings | The same with DirectX 11 |
 | --- | --- | --- | --- | --- |
 | Medical Pavilion | 743 / 564 / 937 | 678 / 761 / 769 | 226 / 248 / 249 | 221 / 251 / 244 |
 | Arcadia | 962 / 635 / 567 | 590 / 554 / 625 | 199 / 196 / 188 | 203 / 203 / 190 |
@@ -132,7 +131,7 @@ With the mod's own settings 99% of the pictures took 4.2 to 6.7 ms at these plac
 
 The game alone ended with an error (out of memory) while it loaded a second level, so it was started again for each one. With the mod 18 levels were loaded in a row.
 
-The mod's own settings cost frames because they do more: 4096 shadow maps with 16 samples for each edge, ambient occlusion, TAA with SMAA, 16-bit color and full size reflections. Restore the Original Look on the page Color gives most of them back.
+The mod's own settings cost frames because they do more: 4096 shadow maps with 16 samples for each edge, ambient occlusion, TAA with SMAA, 16-bit color and full size reflections. Switching these off gives most of them back.
 
 
 What was tested

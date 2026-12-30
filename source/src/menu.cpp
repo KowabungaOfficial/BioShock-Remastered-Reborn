@@ -106,21 +106,16 @@ static Item Sl(const char* l, const char* k, float a, float b, float st, const c
 static Item Ac(const char* l, const char* h, std::function<void()> f) { return {K_ACTION, l, "", h, 0, 1, 1, nullptr, {}, std::move(f)}; }
 static Item Pg(const char* l, const char* id) { return {K_PAGE, l, id, ""}; }
 // Which textures are worn is settled when the game starts. What is chosen here waits for a restart, and the menu asks for it when the page is left
-static int s_look = 1, s_fix = 1; static int* Later(const char* key) { return !strcmp(key, "textures") ? &s_look : !strcmp(key, "fixMaterials") ? &s_fix : nullptr; }
-static bool Waits() { return s_look != g_cfg.textures || s_fix != g_cfg.fixMaterials; } static void AsNow() { s_look = g_cfg.textures; s_fix = g_cfg.fixMaterials; }
+static int s_look = 1; static int* Later(const char* key) { return strcmp(key, "textures") ? nullptr : &s_look; }
+static bool Waits() { return s_look != g_cfg.textures; } static void AsNow() { s_look = g_cfg.textures; }
 static float Val(const Item& i) { if (const int* v = Later(i.key)) return (float)*v; return (float)atof(SettingsGet(i.key).c_str()); }
 static void Set(const char* key, const char* v) { if (int* w = Later(key)) *w = atoi(v); else SettingsSet(key, v); }
 void MenuShow(const char* id); static void Draw();
 static std::vector<std::wstring> s_text; static std::string s_titleNow, s_b0 = "BACK", s_b1 = "RESTORE DEFAULTS"; static std::string s_msg;
 static const Settings kDefaults;
 static void Restore(Page* p) { Settings was = g_cfg, def = kDefaults; for (auto& i : p->items) if (i.kind <= K_SLIDER) { g_cfg = def; const std::string v = SettingsGet(i.key); g_cfg = was; Set(i.key, v.c_str()); was = g_cfg; } SettingsChanged(); SettingsSave(); }
-void Original() {      // the picture as the game was sold
-    g_cfg.renderScale = 100; g_cfg.aaMode = 1; g_cfg.deepColor = 0; g_cfg.reflections = 0; g_cfg.aniso = 4; g_cfg.shadowRes = 1024; g_cfg.shadowSoft = 0; g_cfg.shadowFar = 0; g_cfg.ao = 0; g_cfg.ssr = 0; g_cfg.drawDistance = 0; g_cfg.sharpLods = 0;
-    for (const char* k : {"bloom", "dof", "fog", "indoorFog", "lightShafts", "sunRays", "heatHaze", "grading", "tint", "radialBlur", "gaussBlur", "screenBlood", "atmosphere", "softParticles", "headBob", "weaponSway", "camShake", "viewKick", "idleZoom", "autoCenter"}) SettingsSet(k, "1");
-    for (const char* k : {"water", "exposure", "glare", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
-    g_cfg.contrast = g_cfg.saturation = g_cfg.gamma = 1.f; s_look = s_fix = 0; SettingsChanged(); SettingsSave(); }
 std::vector<std::pair<int, std::string>> ResolutionList(); std::vector<int> RefreshList(); void DisplayApply(); void DisplayRevert(); void DisplayKeep(); void CalibrateGyro(); std::vector<std::pair<std::string, std::string>> RemapList(); void RemapStart(int i); void RemapReset(); void UpdateAnswer(int a); std::string PadName();
-static DWORD s_keepUntil = 0; static std::string s_askFrom; static void AskRestart(); static void Restarts(bool yes);
+static DWORD s_keepUntil = 0; static void AskRestart(); static void Restarts(bool yes);
 static void Build() {
     s_pages.clear(); auto P = [&](const char* id, const char* t, const char* up, std::vector<Item> i, bool list = false) { s_pages.push_back({id, t, up, std::move(i), list}); };
     P("main", "REBORN OPTIONS", "", {Pg("DISPLAY", "display"), Pg("IMAGE QUALITY", "image"), Pg("SHADOWS AND LIGHTING", "light"), Pg("EFFECTS", "effects"), Pg("LENS AND FILM", "lens"), Pg("COLOR", "color"), Pg("CAMERA AND INTERFACE", "camera"), Pg("CONTROLLER", "pad"), Pg("GYRO AIMING", "gyro"), Pg("GAME, SOUND, UPDATES", "game")}, true);
@@ -145,7 +140,6 @@ static void Build() {
         Ch("Draw Distance", "drawDistance", "How far away small things, lights and effects are still drawn.", {{0, "THE GAME'S"}, {1, "FAR"}, {2, "HIGHEST"}}), Tg("Best Models at Any Distance", "sharpLods", "People and things keep their finest shape far away too."),
         Tg("Keep Textures Loaded", "streaming", "Textures are loaded in full from much further away, so that they do not sharpen in front of you."),
         Tg("Real Time Reflections", "realReflections", "Mirrors, water and polished floors show the room."), Tg("Full Size Reflections", "reflections", "The game draws reflections at half size. This draws them at the full size."), Tg("Water Ripples", "ripples", "Rings on the water where something touches it."), Tg("Reflective Water", "water", "Water mirrors the room around it. The game shows the same fixed picture in most of its water."), Sl("Reflective Water Strength", "waterStrength", .2f, 2, .1f, "%.0f%%", "", 100),
-        Tg("Fix Wrong Textures (After a Restart)", "fixMaterials", "The remaster gives some things the wrong texture, or none. They get the right one out of the game's own files."), 
         Tg("Deep Color", "deepColor", "The world is drawn with more shades of each color, without bands in dark rooms and fog.")});
     P("light", "SHADOWS AND LIGHTING", "main", {
         Ch("Shadow Resolution", "shadowRes", "The size of the shadow maps. The game's own is 1024.", {{1024, "THE GAME'S"}, {2048, "2048"}, {4096, "4096"}, {8192, "8192"}}),
@@ -165,8 +159,7 @@ static void Build() {
         Tg("Film Grain", "grainOn", "The grain of a film."), Sl("Film Grain Amount", "grain", .1f, 1, .05f, "%.0f%%", "", 100), Tg("Lens Distortion", "lensBend", "The picture bends a little towards the edges.")});
     P("color", "COLOR", "main", {
         Tg("Color Grading", "grading", "Off: the values of this page have no effect. The game has no color grading of its own."),
-        Sl("Brightness", "brightness", -.2f, .2f, .01f, "%+.0f", "", 100), Sl("Contrast", "contrast", .7f, 1.3f, .01f, "%.0f%%", "", 100), Sl("Gamma", "gamma", .6f, 1.6f, .02f, "%.2f", "Higher values lift the dark parts."), Sl("Saturation", "saturation", 0, 2, .05f, "%.0f%%", "", 100), Sl("Vibrance", "vibrance", -1, 1, .05f, "%+.0f%%", "Works most on pale colors.", 100), Sl("Color Temperature", "temperature", -1, 1, .05f, "%+.0f", "Higher is warmer.", 100),
-        Ac("Restore the Original Look", "Everything the mod changes in the picture goes back to how the game was sold.", [] { Original(); if (Waits()) { AskRestart(); return; } s_msg = "The picture is the original one again."; Draw(); })});
+        Sl("Brightness", "brightness", -.2f, .2f, .01f, "%+.0f", "", 100), Sl("Contrast", "contrast", .7f, 1.3f, .01f, "%.0f%%", "", 100), Sl("Gamma", "gamma", .6f, 1.6f, .02f, "%.2f", "Higher values lift the dark parts."), Sl("Saturation", "saturation", 0, 2, .05f, "%.0f%%", "", 100), Sl("Vibrance", "vibrance", -1, 1, .05f, "%+.0f%%", "Works most on pale colors.", 100), Sl("Color Temperature", "temperature", -1, 1, .05f, "%+.0f", "Higher is warmer.", 100)});
     P("camera", "CAMERA AND INTERFACE", "main", {
         Sl("Field of View", "fov", 60, 130, 1, "%.0f", "Measured across a 16:9 screen, 100 is the game's own. Wider screens show more at the sides by themselves."), Sl("Weapon Field of View", "weaponFov", 0, 100, 5, "%.0f", "How far the hands and the weapon reach into the picture. 0 is the game's own."),
         Tg("Cutscene Field of View Lock", "fovLock", "Scenes that take your control away keep the field of view they were made with."), Ch("Look Centering", "autoCenter", "The view comes back to the horizon while you walk with a controller.", {{0, "OFF"}, {1, "NORMAL"}, {2, "SLOW"}}),
@@ -210,7 +203,7 @@ static void Draw() {
     for (int i = 0; i < kRows; ++i) { const int k = s_top + i; const bool on = !p.list && k < n; std::wstring l = L" ", v = L" "; int kind = 0, pos = 0; if (on) { const Item& q = p.items[k]; l = Wd(q.label); v = Wd(Shown(q)); kind = q.kind == K_SLIDER ? 3 : q.kind <= K_CHOICE ? 2 : 1; if (kind == 3) { l += L": " + v; v = L" "; pos = (int)lroundf((Val(q) - q.lo) / (q.hi - q.lo) * 100); pos = std::max(0, std::min(100, pos)); } }
         FILM(m, "RbRow", "%d,%d,%ls,%ls,%d", i, kind, l.c_str(), v.empty() ? L" " : v.c_str(), pos); }
     FILM(m, "RbSel", "%d,%d", p.list ? 0 : 1, s_sel - s_top);
-    std::string h = !s_msg.empty() ? s_msg : n ? !strcmp(p.items[s_sel].key, "textures") ? PicturesStatus(s_look, s_fix) : !strcmp(p.items[s_sel].key, "filmSound") ? FilmsStatus() : p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
+    std::string h = !s_msg.empty() ? s_msg : n ? !strcmp(p.items[s_sel].key, "textures") ? PicturesStatus(s_look) : !strcmp(p.items[s_sel].key, "filmSound") ? FilmsStatus() : p.items[s_sel].help : ""; if (h.empty()) h = " "; char pl[32] = " "; if (!p.list && n > kRows) snprintf(pl, sizeof pl, "%d / %d", s_sel + 1, n); const std::wstring wh = Wd(h), wp = Wd(pl); FILM(m, "RbTell", "%ls,%ls,%d,%d", wh.c_str(), wp.c_str(), s_top > 0 ? 1 : 0, !p.list && s_top + kRows < n ? 1 : 0);
 }
 static void Sound(int n) { if (UObj* m = Movie("Pause")) FILM(m, "RbSound", "%d", n); }
 void MenuShow(const char* id) { if (s_pages.empty()) Build(); Page* p = Find(id); if (!p) return; const char* from = s_page ? s_page->id : ""; if (!strcmp(p->id, "image")) AsNow(); Fill(p); s_sel = s_top = 0; s_msg.clear(); for (size_t i = 0; i < p->items.size(); ++i) if (p->items[i].kind == K_PAGE && !strcmp(p->items[i].key, from)) s_sel = (int)i; s_page = p; Draw(); }
@@ -233,10 +226,10 @@ void MenuRefresh(const char* msg) { if (msg) s_msg = msg; if (s_page) { Fill(s_p
 void MenuOpenPage(const std::string& id) { if (s_pages.empty()) Build(); if (UObj* m = Movie("Pause")) if (Find(id.c_str())) FILM(m, "RbOpen", "%ls", Wd(id).c_str()); }      // tests
 void MenuPrompt(const std::string& title) { static std::string t; t = title; if (s_pages.empty()) Build(); if (Page* p = Find("update")) p->title = t.c_str(); if (UObj* m = Movie("Pause")) { FILM(m, "RbOpen", "%ls", L"update"); Draw(); } }
 void MenuClose() { Leave(); }
-static void AskRestart() { s_askFrom = s_page ? s_page->id : "image"; MenuShow("again"); s_msg = InMainMenu() ? "The new textures need a restart. Yes closes the game and starts it again. No keeps the textures you had." : "The new textures need a restart. Yes closes the game and starts it again: progress since your last save is lost. No keeps the textures you had."; s_sel = 1; Draw(); }      // (No is the one chosen: a key pressed twice does not end the game)
+static void AskRestart() { MenuShow("again"); s_msg = InMainMenu() ? "The new textures need a restart. Yes closes the game and starts it again. No keeps the textures you had." : "The new textures need a restart. Yes closes the game and starts it again: progress since your last save is lost. No keeps the textures you had."; s_sel = 1; Draw(); }      // (No is the one chosen: a key pressed twice does not end the game)
 static void Restarts(bool yes) {
-    const char* said = "The textures stay as they were."; if (yes) { const int a = g_cfg.textures, b = g_cfg.fixMaterials; g_cfg.textures = s_look; g_cfg.fixMaterials = s_fix; SettingsSave(); g_cfg.textures = a; g_cfg.fixMaterials = b; RestartGame(); /* (comes back only if that failed) */ SettingsSave(); said = "The game could not be started again, so the textures stay as they were."; }
-    AsNow(); const std::string to = s_askFrom; MenuShow(to.c_str()); s_msg = said; Draw(); }
+    const char* said = "The textures stay as they were."; if (yes) { const int was = g_cfg.textures; g_cfg.textures = s_look; SettingsSave(); g_cfg.textures = was; RestartGame(); /* (comes back only if that failed) */ SettingsSave(); said = "The game could not be started again, so the textures stay as they were."; }
+    MenuShow("image"); s_msg = said; Draw(); }
 // The line under the film's cursor. (A quick mouse passes several lines in one step of the film, and it does not name them in the right order.)
 static bool CursorLine(bool list, float* line, bool* on) { const float off = s_page && Asks(*s_page) ? 62.f : 0.f; UObj* m = Movie("Pause"); int v[2]; float k[2]; if (!m || !FilmCursor(v, k) || !m->At<uint8_t*>(0x114)) return false; const int* r = (const int*)(m->At<uint8_t*>(0x114) + 0x10); if (r[2] < 1 || r[3] < 1) return false;
     const float x = (v[0] - r[0]) * 1280.f / r[2], y = (v[1] - r[1]) * 720.f / r[3]; *line = list ? (y - 148 - off) / 41 : (y - 112) / 33; *on = list ? x > 392 && x < 888 : x > 305 && x < 979; return true; }

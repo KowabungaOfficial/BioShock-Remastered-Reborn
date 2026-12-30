@@ -163,6 +163,11 @@ bool RemotePad(XINPUT_GAMEPAD& g) {
 static bool NewOrders() { return GetFileAttributesW((g_modDir + L"cmd.txt").c_str()) != INVALID_FILE_ATTRIBUTES; }      // a new cmd.txt ends the script that runs
 static void Still(bool on) { UObj* LevelInfoNow(); UObj* l = LevelInfoNow(); static const Field t = FieldIn("LevelInfo", "TimeDilation"); if (l && t.ok()) l->At<float>(t.off) = on ? .0001f : 1.f; }      // time stands still, without the look of a pause
 static void Shot(FILE* f, int kind) { InterlockedExchange(&g_shotWanted, kind); for (int i = 0; i < 100 && g_shotWanted; ++i) Sleep(50); fprintf(f, g_shotWanted ? "no frame\n" : "saved\n"); }
+static void AsSold() {      // the picture without what the mod adds to it
+    g_cfg.renderScale = 100; g_cfg.deepColor = 0; g_cfg.reflections = 0; g_cfg.aniso = 4; g_cfg.shadowRes = 1024; g_cfg.shadowSoft = 0; g_cfg.shadowFar = 0; g_cfg.ao = 0; g_cfg.ssr = 0; g_cfg.drawDistance = 0; g_cfg.sharpLods = 0;
+    for (const char* k : {"bloom", "dof", "fog", "indoorFog", "lightShafts", "sunRays", "heatHaze", "grading", "tint", "radialBlur", "gaussBlur", "screenBlood", "atmosphere", "softParticles", "headBob", "weaponSway", "camShake", "viewKick", "idleZoom", "autoCenter"}) SettingsSet(k, "1");
+    for (const char* k : {"water", "exposure", "glare", "motionBlur", "godRays", "sharpen", "vignetteOn", "chromaOn", "grainOn", "halo", "flare", "lensDirt", "lensBend", "brightness", "vibrance", "temperature"}) SettingsSet(k, "0");
+    g_cfg.contrast = g_cfg.saturation = g_cfg.gamma = 1.f; }
 static int Vk(const std::string& k) {
     static const struct { const char* n; int v; } kK[] = {{"esc", VK_ESCAPE}, {"enter", VK_RETURN}, {"space", VK_SPACE}, {"up", VK_UP}, {"down", VK_DOWN}, {"left", VK_LEFT}, {"right", VK_RIGHT}, {"tab", VK_TAB}, {"shift", VK_SHIFT}, {"ctrl", VK_CONTROL}, {"back", VK_BACK}, {"del", VK_DELETE}, {"home", VK_HOME}, {"end", VK_END}, {"pgup", VK_PRIOR}, {"pgdn", VK_NEXT}, {"tilde", VK_OEM_3}};
     for (auto& e : kK) if (k == e.n) return e.v;
@@ -415,8 +420,8 @@ static void Run(FILE* f, const std::string& line) {
     else if (c == "stop") {}
     else if (c == "texdetail") { uint8_t *cl = GV<uint8_t*>(0x11bd2608), *rc = GV<uint8_t*>(0x11bd268c); if (cl && rc) { fprintf(f, "taken off the largest size:"); for (int i = 0; i < 9; ++i) fprintf(f, " %d", *(int*)(cl + 0xa4 + i * 4)); fprintf(f, " minus %d / 2\n", *(int*)(rc + 0x50)); } }
     else if (c == "place") { int k = 0, n = 1; is >> k >> n; auto v = Spots(); if (!v.empty()) { char b[40]; snprintf(b, sizeof b, "spot %d", (int)((v.size() - 1) * (double)k / std::max(1, n - 1))); Run(f, b); } }      // place k of n, spread over the level
-    else if (c == "look") {      // look original|mod: the original picture for a moment, and back
-        extern void Original(); void SettingsChanged(); static Settings keep; static bool have = false; std::string w; is >> w; if (w == "original") { if (!have) { keep = g_cfg; have = true; } void EngineCall(void (*)()); static int aa; aa = keep.aaMode; EngineCall([] { Original(); g_cfg.aaMode = aa; SettingsChanged(); }); } else if (have) { void EngineCall(void (*)()); have = false; EngineCall([] { extern void SettingsSave(); g_cfg = keep; SettingsChanged(); SettingsSave(); }); } }
+    else if (c == "look") {      // look original|mod: the picture as the game was sold for a moment, and back (the textures stay)
+        void SettingsChanged(); static Settings keep; static bool have = false; std::string w; is >> w; if (w == "original") { if (!have) { keep = g_cfg; have = true; } void EngineCall(void (*)()); static int aa; aa = keep.aaMode; EngineCall([] { AsSold(); g_cfg.aaMode = aa; SettingsChanged(); }); } else if (have) { void EngineCall(void (*)()); have = false; EngineCall([] { extern void SettingsSave(); g_cfg = keep; SettingsChanged(); SettingsSave(); }); } }
     else if (c == "best") { size_t i = 0; is >> i; if (i < s_best.size()) Run(f, s_best[i]); else fprintf(f, "no such place\n"); }
     else if (c == "shadowsizes") { void TilesNote(FILE*); FILE* nul = fopen("NUL", "w"); TilesNote(nul); fclose(nul); Sleep(300); TilesNote(f); }
     else if (c == "then") OriginalSaid(f);      // what is there of 2007

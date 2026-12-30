@@ -108,8 +108,8 @@ WHEN SOMETHING IS WRONG
 -----------------------
   No picture with Vulkan    the next start uses DirectX 11 by itself. To choose
                             it: page Display, Renderer
-  A setting went wrong      delete BioShockReborn\BioShockReborn.ini, or press
-                            Restore the Original Look on the page Color
+  A setting went wrong      press Restore Defaults on its page, or delete
+                            BioShockReborn\BioShockReborn.ini
   What the mod did          BioShockReborn\BioShockReborn.log
 
 

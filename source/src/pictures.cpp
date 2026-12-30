@@ -78,7 +78,7 @@ UObj* PictureOf(const std::string& what, UObj* by) {
     for (int i = 0; i < (int)p.level.size(); ++i) { const int n = (int)p.level[i].size(); if (i) { const int at = ((int (__thiscall*)(List*, int, int))G(A::ListAdd))(&l, 1, sizeof(Level)); ((void (__thiscall*)(Level*, uint8_t, uint8_t, int))G(A::NewLevel))(l.p + at, (uint8_t)std::max(0, bw - i), (uint8_t)std::max(0, bh - i), n); }
         Level& q = l.p[i]; if (!q.data || q.n < n) { Log("A size of a texture has %d bytes, not %d", q.n, n); l.n = i; break; } memcpy(q.data, p.level[i].data(), n); s_bytes += n; }
     OriginalForget(t); t->At<uint32_t>(A::TextureFlags) |= 0x10; ++s_made; if (g_cfg.dbgLog) Log("%s: %dx%d, %d sizes, at %p", what.c_str(), p.w, p.h, l.n, t); return have = t; }
-const char* PicturesStatus(int look, bool fix) {      // what a choice of the option Textures means
-    if (look == 2) return OriginalStatus(); if (!fix) return look ? "This needs Fix Wrong Textures." : "The remaster's own textures, just as they are."; if (look && s_missing) return "Some textures are missing in BioShockReborn\\textures. Copy the mod's folder anew.";
+const char* PicturesStatus(int look) {      // what a choice of the option Textures means
+    if (look == 2) return OriginalStatus(); if (look && s_missing) return "Some textures are missing in BioShockReborn\\textures. Copy the mod's folder anew.";
     return look ? "The remaster with its wrong textures put right, and where it lost the look of 2007, that look again: made anew for this mod." : "The remaster's own textures. Where a thing has the wrong one or none, it gets the right one out of the game's files. None are remade."; }
 void PicturesSaid(FILE* f) { fprintf(f, "%d pictures for this level, %.1f MB\n", s_made, s_bytes / 1048576.); }
