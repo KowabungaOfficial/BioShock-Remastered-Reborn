@@ -74,13 +74,15 @@ Features
 - **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks once, with both versions: Update Available (1.03 → 1.04). Yes loads the release, installs it and starts the game again, with every setting and save as it was. No asks again after the next start. Never Show Again turns the check off, until you turn it on again on the page Game, Sound, Updates. Nothing is ever loaded or installed without a Yes.
 
 
-The sign of the Medical Pavilion at 4K, cut out and enlarged:
+The next two pictures go from left to right: the remaster, the original 2007 game, and Reborn. Their pictures of 2007 were taken in that game itself, at 4K and from the same spot.
 
-![The snakes of the sign: stairs on every edge in the remaster, smooth with the mod](images/edges.png)
+The sign of the Medical Pavilion, cut out and enlarged:
 
-The floor of the Medical Pavilion at 4K, cut out:
+![Three pictures of a snake of the sign: stairs on the edges in the remaster and in 2007, smooth with Reborn](images/edges.png)
 
-![Big stones on a bare floor in the remaster; with the mod the small stones between them are there from this distance, too](images/details.png)
+The floor of the Medical Pavilion, cut out. The small stones of 2007 are back:
+
+![Three pictures of the floor: hardly any small stones between the big ones in the remaster, many in 2007 and with Reborn](images/details.png)
 
 **The Reborn textures are faithful to the artwork of the original 2007 game:** its colors, patterns and materials, at a quality that fits the remaster. They aren't copies. They were made anew for this mod, mostly from the remaster's own textures, and nothing from the 2007 game's files is included.
 
