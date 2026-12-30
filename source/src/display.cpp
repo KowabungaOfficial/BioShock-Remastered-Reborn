@@ -43,6 +43,7 @@ static void Place(bool front) {
     --s_vp->At<int>(0x208); if (front && GetForegroundWindow() == g_hwnd) Capture(true); }
 static void Toggle() { static int back = DM_BORDERLESS; if (g_cfg.displayMode == DM_WINDOWED) g_cfg.displayMode = back; else { back = g_cfg.displayMode; g_cfg.displayMode = DM_WINDOWED; } SettingsSave(); MenuRefresh(nullptr); }
 static volatile LONG s_wantApply = 0;
+static int s_inProc = 0;      // a message for the window is being answered: a size that is asked for now follows the window, no player chose it
 static LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_ACTIVATEAPP) {
         const bool on = w != 0; if (on != s_front) { s_front = on; { Log("The game is %s", on ? "in front" : "behind another program"); if (!on && g_cfg.dbgLog) { const HWND o = GetForegroundWindow(); char a[80] = "", b[80] = ""; GetWindowTextA(o, a, 80); GetClassNameA(o, b, 80); Log("  (%s, %s)", a, b); } }
@@ -52,7 +53,7 @@ static LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_CLOSE || (m == WM_SYSCOMMAND && (w & 0xfff0) == SC_CLOSE)) { Log("The window is closed: the game ends"); ScreenMode(nullptr); PostQuitMessage(0); return 0; }      // Alt+F4 and the X: the game itself does nothing
     if (m == WM_SYSCOMMAND && (w & 0xfff0) == SC_KEYMENU) return 0; if (m == WM_SYSCOMMAND && ((w & 0xfff0) == SC_SCREENSAVE || (w & 0xfff0) == SC_MONITORPOWER)) return 0;
     if (m == WM_DESTROY) ScreenMode(nullptr);
-    return IsWindowUnicode(h) ? CallWindowProcW(s_proc, h, m, w, l) : CallWindowProcA(s_proc, h, m, w, l); }
+    ++s_inProc; const LRESULT r = IsWindowUnicode(h) ? CallWindowProcW(s_proc, h, m, w, l) : CallWindowProcA(s_proc, h, m, w, l); --s_inProc; return r; }
 static void Take(UObj* vp) {
     s_vp = vp; UObj* win = vp->At<UObj*>(0x1f8); HWND h = win ? win->At<HWND>(4) : nullptr; if (!h) return; g_hwnd = h; if (s_proc) return;
     s_proc = (WNDPROC)(IsWindowUnicode(h) ? SetWindowLongW(h, GWL_WNDPROC, (LONG)&Proc) : SetWindowLongA(h, GWL_WNDPROC, (LONG)&Proc)); s_front = GetForegroundWindow() == h || !GetForegroundWindow(); }
@@ -68,7 +69,9 @@ void DrawingDone() { int* s = GV<int*>(0x11bd2168); if (s && s[2] == 0) { typede
 static UObj* s_dev = nullptr; static int s_bytes = 0, s_arg = 0;
 static void (__fastcall* o_ResizeDev)(UObj*, void*, int, int, int, int, int, int, UObj*);
 static void __fastcall Hk_ResizeDev(UObj* d, void* e, int w, int h, int full, int bytes, int a, int save, UObj* vp) {
-    DrawingDone(); const Target ask = Want(); if (vp && !s_applying && s_proc && (w != s_now.w || h != s_now.h) && (w != ask.w || h != ask.h)) {      // the game's own resolution row
+    DrawingDone(); const Target ask = Want(); extern int g_ownPage; if (g_cfg.dbgLog) Log("The picture's size is asked for: %dx%d full %d, %d %d %d, page %d applying %d in a message %d, now %dx%d mode %d", w, h, full, bytes, a, save, g_ownPage, s_applying, s_inProc, s_now.w, s_now.h, g_cfg.displayMode); extern volatile DWORD g_ownAsk; const bool own = g_ownAsk && GetTickCount() - g_ownAsk < 1500; if (own) g_ownAsk = 0; const bool other = own && s_proc && vp && !s_applying && w == s_now.w && h == s_now.h && !full != (g_cfg.displayMode == DM_WINDOWED);
+    if (other) { static int back = DM_BORDERLESS; if (!full) back = g_cfg.displayMode; g_cfg.displayMode = full ? back : DM_WINDOWED; Log("The game's menu asks for %s", full ? "the whole screen" : "a window"); SettingsSave(); s_kept = Now(); }      // the game's own row Windowed Mode, the size stays
+    if (vp && !s_applying && !s_inProc && s_proc && w > 0 && h > 0 && (w != s_now.w || h != s_now.h) && (w != ask.w || h != ask.h)) {      // the game's own resolution row
         Screen(); const DEVMODEW k = Desktop(); const bool whole = w == (int)k.dmPelsWidth && h == (int)k.dmPelsHeight; g_cfg.resW = whole ? 0 : w; g_cfg.resH = whole ? 0 : h; if (full && g_cfg.displayMode == DM_WINDOWED) g_cfg.displayMode = whole ? DM_BORDERLESS : DM_FULLSCREEN; else if (full && !whole) g_cfg.displayMode = DM_FULLSCREEN; else if (!full) g_cfg.displayMode = DM_WINDOWED; Log("The game's menu asks for %dx%d, fullscreen %d", w, h, full); SettingsSave(); s_kept = Now(); }
     const Target t = Want(); const bool was = s_applying; s_applying = true; if (vp) { ++vp->At<int>(0x208); s_vp = vp; } if (GetForegroundWindow() == g_hwnd) ScreenMode(&t);
     s_dev = d; s_bytes = bytes; s_arg = a; o_ResizeDev(d, e, t.w, t.h, 0, bytes, a, 0, vp); if (vp) --vp->At<int>(0x208); s_applying = was; if (vp) { Take(vp); Place(GetForegroundWindow() == g_hwnd); } }
@@ -103,6 +106,24 @@ void PaceFrame() {
     while ((QueryPerformanceCounter(&n), n.QuadPart) < next) { const double ms = (next - n.QuadPart) * 1000. / f.QuadPart; if (ms > 1.2) { LARGE_INTEGER d; d.QuadPart = -(LONGLONG)((ms - 0.7) * 10000); if (t && SetWaitableTimer(t, &d, 0, nullptr, nullptr, FALSE)) WaitForSingleObject(t, 50); else Sleep(1); } else YieldProcessor(); }
     next += step; }
 
+// ------------------------------------------------------------------ vertical sync where the graphics driver does not keep to it. Asked to wait for the screen,
+// a driver may still take pictures as fast as they come (a switch in its own panel, or its way with a borderless window). When that is seen, the
+// mod waits for the screen itself: a thread counts the screen's pictures, and a frame waits only if none was shown since the last one.
+struct KmtOpen { HDC dc; UINT adapter; LUID luid; UINT source; }; struct KmtWait { UINT adapter, device, source; };
+static volatile LONG s_blanks = 0, s_blankRun = 0, s_blankFail = 0; static HANDLE s_blank = nullptr;
+static DWORD WINAPI BlankThread(void*) {
+    HMODULE g = GetModuleHandleW(L"gdi32.dll"); auto open = (LONG (WINAPI*)(KmtOpen*))(void*)GetProcAddress(g, "D3DKMTOpenAdapterFromHdc"); auto wait = (LONG (WINAPI*)(const KmtWait*))(void*)GetProcAddress(g, "D3DKMTWaitForVerticalBlankEvent"); auto shut = (LONG (WINAPI*)(const UINT*))(void*)GetProcAddress(g, "D3DKMTCloseAdapter");
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL); KmtOpen o = {}; o.dc = CreateDCW(s_mi.szDevice, nullptr, nullptr, nullptr); LONG r = open && wait && o.dc ? open(&o) : -1; const DWORD t0 = GetTickCount(); int n = 0;
+    if (r >= 0) { KmtWait w = {o.adapter, 0, o.source}; while (s_blankRun) { r = wait(&w); if (r < 0) break; ++n; if (n == 200 && GetTickCount() - t0 < 200) { r = -2; break; } InterlockedIncrement(&s_blanks); SetEvent(s_blank); } if (shut) shut(&o.adapter); }
+    if (o.dc) DeleteDC(o.dc); if (r < 0) { Log("The screen's own beat cannot be had (%08lx): a clock instead", r); s_blankFail = 1; } s_blankRun = 0; return 0; }
+void HoldForScreen() {      // after every picture
+    static LARGE_INTEGER f, from; static int n = 0, hz = 0; static bool hold = false; static LONG seen = 0; static Shown at = {-1}; if (!f.QuadPart) { QueryPerformanceFrequency(&f); s_blank = CreateEventW(nullptr, FALSE, FALSE, nullptr); }
+    if (!g_cfg.vsync) { if (hold) Log("Vertical sync off"); hold = false; s_blankRun = 0; n = 0; hz = 0; return; }
+    LARGE_INTEGER t; QueryPerformanceCounter(&t); if (!hz || !(at == Now())) { at = Now(); DEVMODEW d = {}; d.dmSize = sizeof d; hz = EnumDisplaySettingsExW(s_mi.szDevice, ENUM_CURRENT_SETTINGS, &d, 0) && d.dmDisplayFrequency > 1 ? d.dmDisplayFrequency : 60; hold = false; s_blankRun = 0; n = 0; }
+    if (!hold) { if (!n++) from = t; else if (t.QuadPart - from.QuadPart >= f.QuadPart) { const double fps = (n - 1) * (double)f.QuadPart / (t.QuadPart - from.QuadPart); n = 0; if (fps > hz * 1.04) { hold = true; Log("Vertical sync: %.0f pictures a second on a screen of %d Hz, so the mod waits for the screen itself", fps, hz); } } return; }
+    if (!s_blankFail) { if (!s_blankRun) { s_blankRun = 1; if (HANDLE h = CreateThread(nullptr, 0, &BlankThread, nullptr, 0, nullptr)) CloseHandle(h); else { s_blankRun = 0; s_blankFail = 1; } } for (int i = 0; i < 8 && s_blanks == seen && s_blankRun; ++i) WaitForSingleObject(s_blank, 25); seen = s_blanks; return; }
+    static LONGLONG next = 0; const LONGLONG step = f.QuadPart / hz; if (!next || t.QuadPart - next > step) next = t.QuadPart; while ((QueryPerformanceCounter(&t), t.QuadPart) < next) { if (next - t.QuadPart > f.QuadPart / 500) Sleep(1); else YieldProcessor(); } next += step; }
+
 // ------------------------------------------------------------------ the field of view. The engine's is measured across the picture whatever its shape, so a wide
 // screen loses the top and bottom; here it is measured across a 16:9 picture, and what the scripts do with it (aiming, scenes) stays in proportion.
 bool SceneTakesControl();
@@ -110,10 +131,10 @@ static double Tn(double deg) { return tan(deg * 3.14159265358979 / 360); } stati
 static void (__fastcall* o_Node)(UObj*);
 static void __fastcall Hk_Node(UObj* n) {
     UObj* vp = n->At<UObj*>(0x10); UObj* act = vp ? vp->At<UObj*>(0x48) : nullptr; UObj* dev = vp ? vp->At<UObj*>(0xa4) : nullptr; UObj* cv = n->At<UObj*>(0x14); float& F = n->At<float>(0x3f0); float& W = n->At<float>(0x3f4); const float was = F, wasW = W; static Field fa, ff, fd; if (act && !fa.size) { fa = FieldIn("PlayerController", "FovAngle"); ff = FieldIn("PlayerController", "ForegroundFovAngle"); fd = FieldIn("PlayerController", "DefaultForegroundFOV"); }
-    if (dev) dev->At<int>(0x74) = 75;
+    if (dev) dev->At<int>(0x74) = 75;       // the game's own option (100 unless changed), a 75th of which it multiplies the angle with; done here instead
     if (act && cv && fa.ok() && F > 1 && F < 170 && F == act->At<float>(fa.off)) {
-        const int w = ((int (__thiscall*)(UObj*))cv->vt[8])(cv), h = ((int (__thiscall*)(UObj*))cv->vt[9])(cv); const double user = g_cfg.fovLock && SceneTakesControl() ? 75 : std::max(50.f, std::min(130.f, g_cfg.fov));
-        if (w > 0 && h > 0) { double t = Tn(F) / Tn(75) * Tn(user); const double a = (double)w / h * vp->At<float>(0xd8) / (16. / 9); if (a > 1) t *= a; F = (float)std::min(149.5, An(t)); }
+        const int w = ((int (__thiscall*)(UObj*))cv->vt[8])(cv), h = ((int (__thiscall*)(UObj*))cv->vt[9])(cv); const double user = g_cfg.fovLock && SceneTakesControl() ? 100 : std::max(50.f, std::min(130.f, g_cfg.fov));
+        if (w > 0 && h > 0) { double t = Tn(std::min(150., F * 100. / 75)) / Tn(100) * Tn(user); const double a = (double)w / h * vp->At<float>(0xd8) / (16. / 9); if (a > 1) t *= a; F = (float)std::min(149.5, An(t)); }
         if (g_cfg.weaponFov > 0 && fd.ok()) { const float d = act->At<float>(fd.off); if (d > 1 && W > 1 && W != was) W = (float)std::min(140., An(Tn(W) / Tn(d) * Tn(g_cfg.weaponFov))); } }
     o_Node(n); F = was; W = wasW; }
 void DisplayEarly() {

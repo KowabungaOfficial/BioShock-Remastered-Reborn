@@ -16,18 +16,18 @@ struct Settings {
     int shadowRes = 4096, shadowSoft = 1, shadowFar = 1; float shadowSize = 1.f;
     int ao = 1; float aoStrength = 1.f; int ssr = 0; float ssrStrength = 0.5f;
     // The game's effects, each with a switch
-    int bloom = 1, dof = 1, fog = 1, indoorFog = 1, lightShafts = 1, sunRays = 1, sunGlare = 1, heatHaze = 1, exposure = 0, grading = 1, tint = 1, radialBlur = 1, gaussBlur = 1, screenBlood = 1, atmosphere = 1, softParticles = 1;
+    int bloom = 1, dof = 1, fog = 1, indoorFog = 1, lightShafts = 1, sunRays = 1, heatHaze = 1, exposure = 0, grading = 1, tint = 1, radialBlur = 1, gaussBlur = 1, screenBlood = 1, atmosphere = 1, softParticles = 1;
     // What the mod adds
-    int motionBlur = 0; float motionBlurAmount = 0.5f; int godRays = 0; float godRaysAmount = 0.5f;
+    int glare = 0, motionBlur = 0; float motionBlurAmount = 0.5f; int godRays = 0; float godRaysAmount = 0.5f;
     float sharpen = 0.f; int vignetteOn = 0, chromaOn = 0, grainOn = 0, halo = 0, flare = 0, lensDirt = 0, lensBend = 0; float vignette = 0.4f, chroma = 0.4f, grain = 0.3f;
     // Colour
     float brightness = 0.f, contrast = 1.f, saturation = 1.f, vibrance = 0.f, gamma = 1.f, temperature = 0.f;
     // Camera
-    float fov = 75.f, weaponFov = 0.f; int fovLock = 0; int autoCenter = 1, idleZoom = 1, headBob = 1, weaponSway = 1, camShake = 1, viewKick = 1;
+    float fov = 100.f, weaponFov = 0.f; int fovLock = 0; int autoCenter = 1, idleZoom = 1, headBob = 1, weaponSway = 1, camShake = 1, viewKick = 1;
     // Picture layout
     int hudSides = 1, uiKeep = 1, sharpText = 1; float hudScale = 1.f;
     // Controller
-    int pad = 1, padPrompts = 0, padSwapAB = 0, padMapLo = 0x76543210, padMapHi = (int)0xfedcba98, padInvertY = 0, mouseInvertY = 0, rawMouse = 1; float padSensX = 1.f, padSensY = 1.f; int padCurve = 1; float padDeadL = 0.12f, padDeadR = 0.10f, padDeadT = 0.12f; float rumble = 1.f; int aimAssist = 1;
+    int pad = 1, padPrompts = 0, padSwapAB = 0, padMapLo = 0x76543210, padMapHi = (int)0xfedcba98, padInvertY = 0, rawMouse = 1; float padSensX = 1.f, padSensY = 1.f; int padCurve = 1; float padDeadL = 0.12f, padDeadR = 0.10f, padDeadT = 0.12f; float rumble = 1.f; int aimAssist = 1;
     int gyro = 0; float gyroSens = 1.f, gyroVert = 1.f; int gyroSpace = 0, gyroAimScale = 1, gyroInvertX = 0, gyroInvertY = 0; float gyroSmooth = 0.f;
     // Game
     int fixMaterials = 1, lostTextures = 1, water = 1; float waterStrength = 1.f;      // textures

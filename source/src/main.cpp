@@ -122,7 +122,7 @@ static void WaitForPreviousInstance() {
 void RestartGame() {
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     wchar_t pid[32]; swprintf(pid, 32, L"%lu", GetCurrentProcessId()); SetEnvironmentVariableW(L"BSR_WAIT_PID", pid);
-    std::wstring cmd = L"\"" + std::wstring(exe) + L"\"" + (g_cfg.dbgRemote ? L" -nointro" : L""); STARTUPINFOW si = {}; si.cb = sizeof si; PROCESS_INFORMATION pi = {};
+    std::wstring cmd = L"\"" + std::wstring(exe) + L"\"" + (g_cfg.dbgRemote && g_cfg.skipIntros ? L" -nointro" : L""); STARTUPINFOW si = {}; si.cb = sizeof si; PROCESS_INFORMATION pi = {};
     if (CreateProcessW(exe, &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, g_gameDir.c_str(), &si, &pi)) { AllowSetForegroundWindow(pi.dwProcessId); Log("Restarting"); TerminateProcess(GetCurrentProcess(), 0); }
     Log("Restart failed (%lu)", GetLastError());
 }
@@ -159,7 +159,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     Log("%s %s starting in %ls", BSR_NAME, BSR_VERSION, path);
     // Wine and Proton leave the memory of a crash behind as a file called "core". The game takes it for its own package Core and does not start any more until it is gone
     { const std::wstring c = g_gameDir + L"core"; char h[4] = {}; if (FILE* f = _wfopen(c.c_str(), L"rb")) { const size_t n = fread(h, 1, 4, f); fclose(f); if (n == 4 && !memcmp(h, "\x7f" "ELF", 4)) Log(MoveFileExW(c.c_str(), (g_modDir + L"core.dump").c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED) ? "What a crash under Wine left behind (core) was moved to BioShockReborn\\core.dump" : "A file called core is in the way and cannot be moved"); } }
-    SettingsLoad();
+    SettingsLoad(); { extern bool g_oldFov; if (g_oldFov) { Log("The field of view is 100 now, as in the game itself; the mod came with 75 before"); SettingsSave(); } }
     if (g_cfg.dbgPassthrough) { Log("Debug pass-through: the mod is inactive"); if (g_cfg.dbgRemote) RemoteStart(); return TRUE; }
     s_active = true; g_isGame = DetectGame();
     if (!g_isGame) Log("This BioshockHD.exe is not the build the mod knows: only the parts that work with any version are on");

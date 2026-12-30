@@ -8,7 +8,7 @@ bool SceneTakesControl() { UObj* v = Viewport(); return v && v->At<int>(0x184) !
 UObj* Player() { UObj* v = Viewport(); return v ? v->At<UObj*>(0x48) : nullptr; }           // the player's controller
 enum { FX_BOB = 1, FX_KICK, FX_SHAKE };
 static int KindOf(UObj* settings) {      // a camera animation's kind, by the class and the name of the animation
-    static std::unordered_map<UObj*, int> s; auto i = s.find(ObjClass(settings)); if (i != s.end()) return i->second;
+    extern volatile LONG g_levelCount; static LONG of = 0; static std::unordered_map<UObj*, int> s; if (of != g_levelCount) { of = g_levelCount; s.clear(); } auto i = s.find(ObjClass(settings)); if (i != s.end()) return i->second;
     const std::string cls = ObjName(ObjClass(settings)); static Field an = FieldIn("CameraAnimationSettings", "AnimationName"); std::string a = an.ok() ? NameOf(settings->At<uint32_t>(an.off), settings->At<uint32_t>(an.off + 4)) : ""; std::string l; for (char c : cls + " " + a) l += (char)tolower(c);
     int k = FX_SHAKE; if (IsA(settings, "HeadbobAnimSettings") || l.find("bob") != std::string::npos) k = FX_BOB; else for (const char* w : {"fire", "shoot", "recoil", "kick", "attack", "melee", "swing", "hit", "damage", "pain", "gun", "pistol", "wrench", "reload", "plasmid"}) if (l.find(w) != std::string::npos) k = FX_KICK;
     if (g_cfg.dbgLog) Log("Camera animation %s (%s): %s", cls.c_str(), a.c_str(), k == FX_BOB ? "head bob" : k == FX_KICK ? "recoil and hits" : "shake"); return s[ObjClass(settings)] = k; }
@@ -37,6 +37,8 @@ static void __fastcall Hk_Event(UObj* self, void* e, UObj* fn, void* parms, void
     o_Event(self, e, fn, parms, res); }
 UObj* FindFn(UObj* o, const char* name) { for (UObj* c = ObjClass(o); c; c = SuperOf(c)) for (UObj* p = c->At<UObj*>(0x5c); p; p = p->At<UObj*>(0x44)) if (!_stricmp(ObjName(p).c_str(), name) && ObjName(ObjClass(p)) == "Function") return p; return nullptr; }      // (names keep the letters of whoever wrote them first: "UnLock")
 bool CallScript(UObj* o, const char* name, void* parms) { UObj* f = o ? FindFn(o, name) : nullptr; if (!f) return false; ((void (__thiscall*)(UObj*, UObj*, void*, void*))o->vt[3])(o, f, parms, nullptr); return true; }
+void IdleTest(FILE* f) {      // tests: what the game's own choice of an idle animation comes to for each weapon, asked 400 times
+    static FILE* g; g = f; const Field an = FieldIn("Weapon", "IdlingHandsAnim"); if (!an.ok()) return; int n = 0; UObj** o = Objects(&n); for (int i = 0; i < n; ++i) if (o[i] && IsA(o[i], "Weapon")) { uint32_t a = o[i]->At<uint32_t>(an.off); const int c = o[i]->At<int>(an.off + 4); if (!a || c < 2 || c > 16) continue; int first = 0, other = 0; for (int k = 0; k < 400; ++k) { int r[4] = {}; if (!CallScript(o[i], "GetIdlingHandsAnim", r)) break; (r[0] == *(int*)(uintptr_t)a ? first : other)++; } fprintf(g, "%s: %d idle animations, the calm one %d times, another one %d times\n", ObjName(o[i]).c_str(), c, first, other); } }
 // The camera's animations (steps, swings, blows, shakes) are moved on 60 times a second, whatever the frame rate: at 144 pictures a second the
 // view stands still in one and jumps in the next. With one step a picture, as long as that picture took, they are as smooth as the rest.
 static int (__fastcall* o_PcTick)(UObj*, void*, float, int);

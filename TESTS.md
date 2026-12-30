@@ -1,10 +1,40 @@
 # Tests, benchmarks and known issues
 
-Version 1.01, tested on 29 December 2026 (what is new in it) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.02, tested on 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
-Four small changes came last in 1.00: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs, the benchmarks and the long watch for shadows were done before them and not repeated.
+Four small changes came last in 1.00: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs and the long watch for shadows were done before them and not repeated.
+
+
+New in 1.02
+-------
+
+| Test | Result |
+| --- | --- |
+| The whole way of an update: the question on the main menu, Yes, a ZIP loaded from GitHub, installed, the game started again | Passed. It took three seconds from Yes to the new start. The library was the one from the ZIP, and the settings file was the same as before. The ZIP was that of this page's main branch (1.01), because there was no release to load yet |
+| The same question answered with No, and with Never Show Again | Passed. No: gone, the check stays on. Never Show Again: Look for Updates is off on the page Game, Sound, Updates, and can be turned on again there. In the options the question waits until the main menu is back |
+| Loading screens of six levels, the interface, the pause menu and an options page at 4:3, 5:4, 16:10, 16:9, 21:9 and 32:9 | Passed by pictures: nothing stretched. Beside the loading screen stood the place one had left, with its interface: fixed, it is black now |
+| Twenty screens at 4:3, 16:10, 16:9, 21:9 and 32:9: map, hacking, U-Invent, gene bank, shops, bathysphere, lock, manual, controls, comics, story movies and an ending | Passed, measured. Two mistakes of the game were found and fixed: on 16:10 the endings and Would You Kindly were 10% too high, on 4:3 they showed only their left part. Seen again after that at 4:3, 5:4, 16:10 and 16:9 |
+| Startup movies at 21:9 and 4:3 | At first they were stretched over the whole picture on wide screens. Fixed, and seen again at 4:3, 16:10, 21:9 and 32:9: their own shape, with black bars |
+| Fades, the combination lock, the bathysphere, the weapon selection and the weapon wheel at 32:9 and 16:9 | Passed by pictures after a fix: they covered or darkened only the middle, and the wheel was pulled to the left |
+| The game's own page Graphics Options: every line changed and applied, and changed back in the same way | Passed after a fix: vertical sync, anti-aliasing, distortion, reflections, ripples, the texture filter and the window went back to their old value or did nothing with 1.01. Now the mod's settings follow. Another size and a window were asked for and not confirmed: after 15 seconds the picture was as before |
+| Adjust Brightness from the options and before a new game, in borderless | Passed after a fix: the button was gray. The value is still there after a new start |
+| The game's own settings file after starts, level changes and Apply | The lines the mod uses hold what they held before |
+| Vertical sync | Passed after a fix: this PC's driver does not wait for the screen, 239 pictures a second came on a screen of 120 Hz. With the mod's own waiting it was 120.0 |
+| Fullscreen at 2560x1440 on a 4K screen, twice another program in front | Passed: the same size and mode as before |
+| Backups of saves, with made-up saves in a folder of their own | Passed: five are kept, an empty one is left out, and one made just before the end is backed up at the next start |
+| The size of each shadow's own map in the Medical Pavilion | At Shadow Resolution 1024 the largest had 936 points, at 4096 up to 4,088, at 8192 up to 5,944. With this change taken out, as in 1.01, the largest had 600 at 4096 |
+| Every switch of the page Effects, on and off in the same frozen moment | Passed by pictures: the ones that had not been seen at work before are radial blur (a boost of speed), gaussian blur (double vision), color tint (sepia and gray), depth of field, blood on the screen and sun rays (the sea after the crash). Two of them had never worked before and were fixed: Atmospheric Effects and Blood and Water on the Screen. A third, Sun Glare, switched something the game does not have; it is a real effect now, an addition and off as it comes |
+| Idle Animations: the game's own choice asked 400 times for the wrench | On: 264 times the calm animation, 136 times another one. Off: 400 times the calm one |
+| 15 levels, 24 places each, looking for things the graphics card has no program for | Passed after two fixes. The freezer steel of 1.01 had none and got no light from lamps. The black marble, taken out of 1.01 for the same reason, is back |
+| Changing the level again and again, with pictures taken while loading | It crashed twice in about 90 changes, both times by a mistake of 1.01 (see "Found and fixed"). After the fix: 50 changes in four starts, no crash and no error of the engine |
+| The same 15 levels in one go | Passed with the finished file: 2,068 MB of memory free in the first level, 1,201 MB in the last. A run with an earlier file went on with three levels three times more: 1,225, 1,209 and 1,193 MB in the Medical Pavilion. Each new level keeps a little, levels seen before do not. The game without the mod had 192 MB free in that level |
+| Another sound device chosen in Windows | The mod notices it and sets the game's sound to it, and the sound goes on. The test PC has only one, so it could only be set to the same one again |
+| Stress with 1.02, Vulkan: random settings, places, walks, shots and level changes | Passed with the finished file: 10 minutes, no crash and no error of the engine. 428 settings, 99 places, 120 walks, 67 shots, 68 pauses, 14 levels, 55 changes of the weapon, 1,376 MB of memory free at the end. The run before it, with the file before the last one, crashed after three and a half minutes while a level was loaded (the black sides, see "Found and fixed") |
+| The same with DirectX 11 | Passed with the finished file: 6 minutes, no crash and no error of the engine. 265 settings, 75 places, 80 walks, 45 shots, 27 pauses, 9 levels, 29 changes of the weapon. 731 MB of memory were free at the end, after the next test, which had taken almost 400 MB with DirectX 11 |
+| Two parts of a program meeting in Direct3D, forced: one minute of copies into a texture as fast as the processor can, while the game draws and nobody waits for the other | Passed with Vulkan (19.5 million copies, 5,943 pictures) and DirectX 11 (12.7 million). Without the guard the game crashed in less than a tenth of a second with Vulkan (not tried with DirectX 11) |
+| Menu: every page and line of it with the keyboard, a controller and the mouse | Passed with the finished file: 493 checks with the keyboard, 513 with the mouse, 489 with the test controller, none failed |
 
 
 New in 1.01
@@ -33,21 +63,21 @@ New in 1.01
 Benchmarks
 -------
 
-These were made with version 1.00. Reflective Water, new in 1.01, takes about 0.05 ms of the graphics card for each picture (measured at one place in Neptune's Bounty).
+The mod's numbers were made with 1.02, the game's alone with 1.00, both with the game's own field of view of 100. (The numbers of 1.00 for the mod were made with a field of view of 75, so they were made again.) They were made with the file before the last one. The last one only adds the guard against two threads meeting, and with and without it one place gave the same: 231 and 231 frames a second with the mod's settings, 678 and 682 with the original look, 227 and 228 with DirectX 11. Reflective Water takes about 0.05 ms of the graphics card for each picture (measured at one place in Neptune's Bounty).
 
 3840x2160, no limit, no vertical sync, three places in each level, frames per second. "The game alone" is the game without the mod's work, at its own highest settings, with only the counting added.
 
 | Level | The game alone | Mod, original look | Mod, its own settings | The same with DirectX 11 |
 | --- | --- | --- | --- | --- |
-| Medical Pavilion | 743 / 564 / 937 | 606 / 450 / 762 | 218 / 169 / 253 | 221 / 173 / 264 |
-| Arcadia | 962 / 635 / 567 | 640 / 591 / 516 | 205 / 205 / 198 | 208 / 212 / 199 |
-| Fort Frolic | 1000 / 832 / 1120 | 592 / 732 / 553 | 201 / 240 / 207 | 209 / 241 / 208 |
-| Hephaestus | 556 / 661 / 549 | 790 / 702 / 482 | 279 / 239 / 205 | 273 / 233 / 209 |
-| Apollo Square | 687 / 525 / 680 | 657 / 525 / 488 | 237 / 185 / 192 | 249 / 196 / 200 |
-| Free of the game's 4 GB | 192 to 269 MB | 1,660 to 1,740 MB | 1,678 to 1,765 MB | 1,356 to 1,484 MB |
-| Video memory used | 2.8 to 3.0 GB | 2.6 to 3.1 GB | 2.8 to 3.4 GB | 3.6 to 4.4 GB |
+| Medical Pavilion | 743 / 564 / 937 | 678 / 761 / 769 | 226 / 248 / 249 | 221 / 251 / 244 |
+| Arcadia | 962 / 635 / 567 | 590 / 554 / 625 | 199 / 196 / 188 | 203 / 203 / 190 |
+| Fort Frolic | 1000 / 832 / 1120 | 552 / 416 / 539 | 194 / 176 / 203 | 200 / 180 / 199 |
+| Hephaestus | 556 / 661 / 549 | 696 / 707 / 383 | 237 / 241 / 187 | 235 / 235 / 191 |
+| Apollo Square | 687 / 525 / 680 | 736 / 522 / 428 | 234 / 192 / 174 | 230 / 200 / 170 |
+| Free of the game's 4 GB | 192 to 269 MB | 1,483 to 1,700 MB | 1,483 to 1,700 MB | 1,313 to 1,422 MB |
+| Video memory used | 2.8 to 3.0 GB | 2.3 to 3.2 GB | 2.3 to 3.2 GB | 3.6 to 4.0 GB |
 
-With the mod's own settings 99% of the pictures took 4.0 to 6.1 ms at these places.
+With the mod's own settings 99% of the pictures took 4.2 to 6.7 ms at these places.
 
 The game alone ended with an error (out of memory) while it loaded a second level, so it was started again for each one. With the mod 18 levels were loaded in a row.
 
@@ -114,6 +144,8 @@ In the game:
 - A container with something for the story could be searched again (the Scrounger tonic) and lose it.
 - The game waited up to ten seconds for its launcher at every start.
 - Alt+F4 and the X of the window did nothing.
+- The startup movies were stretched over the whole of a wide screen. The endings and the story's movies were too high on 16:10, and cut off on 4:3 and 5:4.
+- Beside the loading screen on wide screens stood the last picture of the level before.
 
 In the mod, by these tests:
 
@@ -129,6 +161,20 @@ In the mod, by these tests:
 - The pointer jumped to the middle of the screen after some settings.
 - A damaged Vulkan library stopped the start with a message of Windows.
 - Ambient occlusion took 2.4 ms at 4K. It takes 0.95 now and looks the same.
+- Atmospheric Effects and Blood and Water on the Screen did nothing: the mod looked at the wrong part of each effect. Sun Glare did nothing either, because the game has none.
+- The freezer steel of 1.01 was not lit by lamps: the game has no shader for the way it was put together.
+- **The field of view was 75 as it came.** The game's own is 100, so the picture looked zoomed in. It is 100 now. Who has 75 in the settings of 1.00 or 1.01 gets 100 with the update, and can go back to 75.
+- **A higher Shadow Resolution changed little:** each shadow's own part of the map stayed nearly as small as before.
+- "Shadows at Any Distance" and "Invert Mouse" were lines in the menu without any effect. The first is now "Detailed Far Shadows" and does what it says. The second is gone, as the game's own Customize Controls has it. All other lines were checked against the code.
+- Most lines of the game's own Graphics Options had no effect with the mod, and Adjust Brightness was gray.
+- Some of the mod's values were written into the game's own settings file and would have stayed there without the mod.
+- Vertical sync did nothing with a graphics driver that does not wait for the screen.
+- The weapon wheel for controllers was pulled to the left side of wide screens.
+- After a quick move of the mouse the line next to the one under it could stay chosen, and a quick click into a slider did nothing now and then.
+- A save made in the last three seconds before the game was closed got no backup.
+- **The black sides next to a loading screen could crash the game.** They came with 1.02, and this was found and fixed before it was released. The game draws its loading screens in one thread and loads textures in another, with a lock around both. The mod drew the black sides without that lock, and once in all the tests both wrote to the same place at the same moment. Now the mod takes the lock whenever it draws. Direct3D also has a guard of its own against this, which the game leaves off. It is on now.
+- **1.01 could crash after a change of the level.** It takes care of the list of everything in a level when that list grows, so that no other part of the game reads the old one. When the level ended, it went on taking the same place in memory for the list, and whatever the game put there next was copied wrongly when it grew. Two crashes in about 90 changes of the level led to it. Now it forgets the list with the level. In 12 changes of the level it was counted: three times something else grew at the old place, and nothing went wrong.
+- Two more things the mod remembers (the dark lamp of turrets, the list of tasks) are looked at again before they are used, as they can be gone with their level.
 
 
 Not fixed, and why
@@ -148,8 +194,9 @@ Not tested
 - **Linux and the Steam Deck.** The steps in the README come from how Wine and Proton work, not from a test.
 - **Other graphics cards** (GeForce, Arc, older Radeons), other versions of Windows and screens larger than 4K. 8K was only drawn, on a 4K screen.
 - **The file `core`** of a crash on Linux. The mod moves it away, but this was not tried there.
-- **Loading a real release.** There was none yet to load. The check, the question and the installing were tested each by itself.
-- **These switches were not seen at work,** because the tests did not find a place or a moment where the game uses the effect: sun rays, sun glare, atmospheric effects, radial blur, gaussian blur, blood and water on the screen, idle animations.
+- **Loading a real release.** There was none yet to load. Everything from the question to the new start was tested with the ZIP of the main branch, and the check with the list of releases, which was empty.
+- **Two sound devices.** The test PC has one.
+- **Sun Glare and Atmospheric Effects** were looked at in a few places only.
 - **Real cutscenes on ultrawide.** The lock was tested with a faked scene, and the start of the game was looked at in 21:9.
 - **The whole game.** The levels were tested one by one for minutes each, not played from start to end.
 - **The first minutes on a new PC,** when the graphics driver has not yet kept any shaders. Short stutters are to be expected then.

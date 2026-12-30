@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.01 -> 1.02)
+  Update Available (1.02 -> 1.03)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 

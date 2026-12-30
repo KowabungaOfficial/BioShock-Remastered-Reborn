@@ -123,7 +123,8 @@ _root.CancelOrExit = function() { _root.RbSay("back"); };
 _root.UIHighlightLeft = function() { _root.RbSay("left"); };
 _root.UIHighlightRight = function() { _root.RbSay("right"); };
 _root.UIHighlightUpSpecialCode = function() { }; _root.UIHighlightDownSpecialCode = function() { }; _root.StartPressed = function() { }; _root.ChangeStorage = function() { }; _root.DeleteSave = function() { _root.RbSay("defaults"); }; _root.SetOption = function() { };
-_root.OnEnterFrame = function() { if (_root.RbDrag >= 0) { var p = Math.round(_root["RRow" + _root.RbDrag].Sl._xmouse / 1.06); if (p < 0) { p = 0; } if (p > 100) { p = 100; } if (p != _root.RbDragAt) { _root.RbDragAt = p; _root.RbSay("slide " + _root.RbDrag + " " + p); } } };
+_root.RbSlide = function() { var p = Math.round(_root["RRow" + _root.RbDrag].Sl._xmouse / 1.06); if (p < 0) { p = 0; } if (p > 100) { p = 100; } if (p != _root.RbDragAt) { _root.RbDragAt = p; _root.RbSay("slide " + _root.RbDrag + " " + p); } };
+_root.OnEnterFrame = function() { if (_root.RbDrag >= 0) { _root.RbSlide(); } };
 _root.RbRow = function(i, kind, label, value, pos) { var r = _root["RRow" + i]; r.Idx = i; r._visible = kind > 0; r._y = kind > 0 ? 126 + i * 33 : -3000; r.OptionLabel = label; r.OptionValue = value; r.ArrowL._visible = kind > 1; r.ArrowR._visible = kind > 1; r.Sl._visible = kind == 3; r.ArrowL._y = kind > 1 ? -1 : -3000; r.ArrowR._y = kind > 1 ? -1 : -3000; r.Sl._y = kind == 3 ? 2 : -3000; r.Sl.Idx = i; if (kind == 3) { r.Sl.Knob._x = pos * 1.06; } };
 // (what is not shown is also moved away: the game's Flash player gives clicks to things that cannot be seen)
 _root.RbCat = function(i, on, label) { var r = _root["RCat" + i]; r.Idx = i; r._visible = on > 0; r._y = on > 0 ? 150 + _root.RbOff + i * 41 : -3000; r.N.Label = label; r.G.Label = label; };
@@ -138,17 +139,17 @@ _root.RbH = new Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 0, 0, 0, 0, 0);
 _root.RbV = new Array(-1, -1, -1, -1, -1, 0, -1, 1, 1, 1, 0, 0, 0, 0, 0, -1);
 _root.RbC = function(i) { if (i == 15) { return _root.rightBox.chatBoxMovie; } return _root[_root.RbL[i]]; };
 _root.RbOx = new Array(); _root.RbOy = new Array(); _root.RbA = 0; _root.RbB = 0; _root.RbKx = 1; _root.RbKy = 1;
-_root.RbPut = function() { var i = 0; while (i < 16) { var c = _root.RbC(i); if (c) { if (i < 11 || i == 15) { c._x = _root.RbOx[i] + _root.RbH[i] * _root.RbA; c._y = _root.RbOy[i] + _root.RbV[i] * _root.RbB; } else { c._x = 640 + (_root.RbOx[i] - 640) * _root.RbKx; c._y = 360 + (_root.RbOy[i] - 360) * _root.RbKy; c._xscale = 100 * _root.RbKx; c._yscale = 100 * _root.RbKy; } } i = i + 1; } };
+_root.RbPut = function() { var i = 0; while (i < 16) { var c = _root.RbC(i); if (c) { if (i == 8) { var k = _root.RbKy < 1 ? _root.RbKy : 1; c._x = 640 + (_root.RbOx[i] - 640) * k; c._y = 360 + (_root.RbOy[i] - 360) * k; c._xscale = _root.RbS * k; c._yscale = _root.RbS * k; } else if (i < 11 || i == 15) { c._x = _root.RbOx[i] + _root.RbH[i] * _root.RbA; c._y = _root.RbOy[i] + _root.RbV[i] * _root.RbB; } else { c._x = 640 + (_root.RbOx[i] - 640) * _root.RbKx; c._y = 360 + (_root.RbOy[i] - 360) * _root.RbKy; c._xscale = 100 * _root.RbKx; c._yscale = 100 * _root.RbKy; } } i = i + 1; } };
 _root.RbBack = function() { var i = 0; while (i < 16) { var c = _root.RbC(i); if (c && _root.RbOx[i] != undefined) { c._x = _root.RbOx[i]; c._y = _root.RbOy[i]; } i = i + 1; } };
 _root.RbTake = function() { var i = 0; while (i < 16) { var c = _root.RbC(i); if (c) { _root.RbOx[i] = c._x; _root.RbOy[i] = c._y; } i = i + 1; } };
 _root.RbSetRes0 = _root.SetRes; _root.SetRes = function(x, y) { _root.RbBack(); _root.RbSetRes0(x, y); _root.RbTake(); _root.RbPut(); };
-_root.RbTake(); _root.FocusAnimationTweener._visible = false;
+_root.RbS = _root.HandsIcons._xscale; _root.RbTake(); _root.FocusAnimationTweener._visible = false;
 _root.RbSides = function(a, b, kx, ky) { _root.RbA = Number(a); _root.RbB = Number(b); _root.RbKx = Number(kx); _root.RbKy = Number(ky); _root.RbPut(); };
 ''',
 2006:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(release)':'_root.RbSay("click " + Idx);'},
 2007:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(release)':'_root.RbSay("over " + Idx); _root.RbSay("left");'},
 2008:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(release)':'_root.RbSay("over " + Idx); _root.RbSay("right");'},
-2012:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(press)':'_root.RbDragAt = -1; _root.RbDrag = Idx;','on(release,releaseOutside)':'_root.RbDrag = -1; _root.RbSay("slid");'},
+2012:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(press)':'_root.RbDragAt = -1; _root.RbDrag = Idx; _root.RbSlide();','on(release,releaseOutside)':'_root.RbDrag = -1; _root.RbSay("slid");'},
 2023:{'on(rollOver)':'_root.RbSay("over " + Idx);','on(release)':'_root.RbSay("click " + Idx);'},
 2026:{'on(rollOver)':'_root.SelectSlot(4);','on(release)':'_root.AcceptOrSelect();'},
 2030:{'on(release)':'_root.CancelOrExit();'},2031:{'on(release)':'_root.RbSay("defaults");'},

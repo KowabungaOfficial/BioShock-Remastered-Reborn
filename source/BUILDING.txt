@@ -43,6 +43,7 @@ in the log) what does not match. No file of the game is changed.
   input.cpp     controllers (SDL 3), gyro, vibration, mouse
   buttons.cpp   the button pictures in the prompts
   menu.cpp      the pages in the game's own Options menu
+  gamepage.cpp  the game's own page Graphics Options says the same as those; gamecfg.cpp: the game's settings file keeps its own values
   ui.cpp        the interface on wide screens; text.cpp: sharp letters
   memory.cpp    the game's leak of menu pictures, and its copies of them
   fixes.cpp     mistakes of the game that are put right

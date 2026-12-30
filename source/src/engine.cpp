@@ -46,7 +46,7 @@ void ObjList(FILE* f, const std::string& what, const std::string& cls, int most)
     int n = 0, k = 0; UObj** o = Objects(&n); fprintf(f, "%d objects, list at x%08X\n", n, s_objs); for (int i = 0; i < n; ++i) { UObj* x = o[i]; if (!x) continue; const std::string a = ObjName(x), c = ObjName(ObjClass(x)); if ((what != "*" && a.find(what) == std::string::npos) || (!cls.empty() && c.find(cls) == std::string::npos)) continue; if (k++ < most) fprintf(f, "%p %s %s in %s\n", x, c.c_str(), a.c_str(), ObjName(x->At<UObj*>(0x1c)).c_str()); } fprintf(f, "%d\n", k); }
 
 // ------------------------------------------------------------------ one turn of the game's main loop
-volatile DWORD g_lastTurn = 0, g_turnsSince = 0;      // turns since the last time it stood still for half a second (a level being loaded)
+volatile DWORD g_lastTurn = 0, g_turnsSince = 0; DWORD g_turnThread = 0;      // turns since the last time it stood still for half a second (a level being loaded)
 void DisplayTick(); void UiTick(); void ApplyTick(); void EffectsTick(); void InputFrame(); void UpdateTick(); void IdleTick();
 volatile LONGLONG g_turnAt = 0; float g_tickMs[4], g_tickMost[4]; int g_ticks = 0;      // tests: what the mod's own work costs
 static void (__fastcall* o_Turn)(void*);
@@ -55,19 +55,19 @@ static void __fastcall Hk_Turn(void* loop) {
     std::string c; { std::lock_guard<std::mutex> l(s_m); if (!s_cmds.empty()) { c = s_cmds.front(); s_cmds.pop_front(); } }
     if (!c.empty()) { std::string a; const bool ok = EngineCommand(std::wstring(c.begin(), c.end()), &a); s_answer = (ok ? "(known) " : "(not known) ") + a; InterlockedExchange(&s_answered, 1); }
     if (s_call) { s_call(); s_call = nullptr; }
-    { void CrashTick(), QuestsTick(), MaterialsTick(), SoundReverbTick(); static void (*const kT[4])() = {&CrashTick, &QuestsTick, &MaterialsTick, &SoundReverbTick}; if (!g_cfg.dbgRemote) for (auto f : kT) f(); else for (int i = 0; i < 4; ++i) { LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); kT[i](); QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const float ms = (b.QuadPart - a.QuadPart) * 1000.f / q.QuadPart; g_tickMs[i] += ms; g_tickMost[i] = std::max(g_tickMost[i], ms); if (!i) ++g_ticks; } }
+    { void LevelWatch(); LevelWatch(); void CrashTick(), QuestsTick(), MaterialsTick(), SoundReverbTick(); static void (*const kT[4])() = {&CrashTick, &QuestsTick, &MaterialsTick, &SoundReverbTick}; if (!g_cfg.dbgRemote) for (auto f : kT) f(); else for (int i = 0; i < 4; ++i) { LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); kT[i](); QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const float ms = (b.QuadPart - a.QuadPart) * 1000.f / q.QuadPart; g_tickMs[i] += ms; g_tickMost[i] = std::max(g_tickMost[i], ms); if (!i) ++g_ticks; } }
     InputFrame(); UpdateTick(); MenuTick(); DisplayTick(); UiTick(); ApplyTick(); EffectsTick(); IdleTick();
-    const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t;
+    const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; g_turnThread = GetCurrentThreadId();
     if (g_cfg.dbgRemote) { extern void PanTick(UObj*); extern UObj* Player(); if (UObj* p = Player()) PanTick(p); }
     o_Turn(loop);
 }
 void GfxEngine(); void DisplayEarly(); void CameraEarly(); void UiEarly(); void EffectsEarly(); void ApplyEarly(); void InputEarly(); void TextEarly(); void ApplyTick(); void UiTick();
 static void __fastcall Hk_TurnBare(void* loop) {
     std::string c; { std::lock_guard<std::mutex> l(s_m); if (!s_cmds.empty()) { c = s_cmds.front(); s_cmds.pop_front(); } } if (!c.empty()) { std::string a; const bool ok = EngineCommand(std::wstring(c.begin(), c.end()), &a); s_answer = (ok ? "(known) " : "(not known) ") + a; InterlockedExchange(&s_answered, 1); } if (s_call) { s_call(); s_call = nullptr; }
-    const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; o_Turn(loop); }
+    const DWORD t = GetTickCount(); if (t - g_lastTurn > 500) g_turnsSince = 0; else ++g_turnsSince; g_lastTurn = t; g_turnThread = GetCurrentThreadId(); o_Turn(loop); }
 void EngineBare() { GameCodeHook(G(0x10f0a3b0), (void*)&Hk_TurnBare, (void**)&o_Turn, "the main loop"); }
 void EngineEarly() {
-    { void CrashesEarly(); CrashesEarly(); void MaterialsEarly(); MaterialsEarly(); void FilmsEarly(); FilmsEarly(); void PostCurveEarly(); PostCurveEarly(); }
+    { void GameCfgEarly(), GamePageEarly(); GameCfgEarly(); GamePageEarly(); void CrashesEarly(); CrashesEarly(); void MaterialsEarly(); MaterialsEarly(); void FilmsEarly(); FilmsEarly(); void PostCurveEarly(); PostCurveEarly(); }
     GfxEngine(); MenuEarly(); DisplayEarly(); CameraEarly(); UiEarly(); EffectsEarly(); ApplyEarly(); InputEarly(); TextEarly();
     GameCodeHook(G(0x10f0a3b0), (void*)&Hk_Turn, (void**)&o_Turn, "the main loop");
 }

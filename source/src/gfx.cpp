@@ -1,3 +1,5 @@
+#include <d3d10.h>
+#include <map>
 // The device and its context: which texture is which, the size the scene is drawn at, the camera's small steps for TAA, and
 // the places in a frame where the mod's own passes go (post.cpp).
 #include "gfx.h"
@@ -147,7 +149,9 @@ static void Patch(Ctx* c, ID3D11Buffer* o, BufInfo* b, int off, float v) {
     if (!b || !b->copy || !o || off < 0 || off + 4 > (int)b->size) return; float& at = *(float*)(b->copy + off); if (at == v) return; const float was = at; at = v; D3D11_MAPPED_SUBRESOURCE m; g_mine = true; if (SUCCEEDED(o_Map(c, o, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) { memcpy(m.pData, b->copy, b->size); o_Unmap(c, o, 0); } g_mine = false; (void)was; }
 extern ID3D11PixelShader* g_shadowPs; static bool s_shadowSet = false;
 static std::vector<D3D11_VIEWPORT> s_tiles; int g_tileMiss = 0, g_tileHit = 0;      // the parts of the shadow atlas drawn since it was cleared
-static void ShadowTile() { const D3D11_VIEWPORT& v = g_b.vp; for (auto& t : s_tiles) if (t.TopLeftX == v.TopLeftX && t.TopLeftY == v.TopLeftY && t.Width == v.Width && t.Height == v.Height) return; if (s_tiles.size() > 64) s_tiles.clear(); s_tiles.erase(std::remove_if(s_tiles.begin(), s_tiles.end(), [&](const D3D11_VIEWPORT& t) { return t.TopLeftX < v.TopLeftX + v.Width && v.TopLeftX < t.TopLeftX + t.Width && t.TopLeftY < v.TopLeftY + v.Height && v.TopLeftY < t.TopLeftY + t.Height; }), s_tiles.end()); s_tiles.push_back(v); }
+extern std::map<int, int> g_tileSizes;
+static void ShadowTile() { const D3D11_VIEWPORT& v = g_b.vp; if (g_cfg.dbgRemote) ++g_tileSizes[(int)v.Width]; for (auto& t : s_tiles) if (t.TopLeftX == v.TopLeftX && t.TopLeftY == v.TopLeftY && t.Width == v.Width && t.Height == v.Height) return; if (s_tiles.size() > 64) s_tiles.clear(); s_tiles.erase(std::remove_if(s_tiles.begin(), s_tiles.end(), [&](const D3D11_VIEWPORT& t) { return t.TopLeftX < v.TopLeftX + v.Width && v.TopLeftX < t.TopLeftX + t.Width && t.TopLeftY < v.TopLeftY + v.Height && v.TopLeftY < t.TopLeftY + t.Height; }), s_tiles.end()); s_tiles.push_back(v); }
+std::map<int, int> g_tileSizes; void TilesNote(FILE* f) { const TexInfo* at = g_tex[TR_SHADOW]; fprintf(f, "one map of %u (%u for the engine), setting %d; its parts:", at ? at->rw : 0, at ? at->w : 0, g_cfg.shadowRes); for (auto& t : g_tileSizes) fprintf(f, " %dx%d", t.first, t.second); fprintf(f, "\n"); g_tileSizes.clear(); }      // tests: how large the parts were
 static void SoftShadow(Ctx* c) {      // the mod's filter in place of the engine's
     static ID3D11Buffer* cb = nullptr; static ID3D11SamplerState* sm = nullptr; g_mine = true;
     if (!cb) { D3D11_BUFFER_DESC b = {32, D3D11_USAGE_DYNAMIC, D3D11_BIND_CONSTANT_BUFFER, D3D11_CPU_ACCESS_WRITE, 0, 0}; o_CreateBuffer(g_dev, &b, nullptr, &cb); D3D11_SAMPLER_DESC s = {}; s.AddressU = s.AddressV = s.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP; s.MaxLOD = D3D11_FLOAT32_MAX; o_CreateSampler(g_dev, &s, &sm); }
@@ -349,6 +353,8 @@ static void Fence(HRESULT shown) {
     if (shown == DXGI_STATUS_OCCLUDED) Sleep(15); }      // nobody sees it: no need for hundreds of pictures a second
 static uint32_t s_sent = 0; int g_handed = 0;
 void* RenderDev(); ID3D11DeviceContext* ContextForGame(ID3D11DeviceContext* c);
+static void (SM *o_ClearState)(Ctx*); int g_stateClears = 0;
+static void SM Hk_ClearState(Ctx* c) { if (!g_mine) { ++g_stateClears; s_realOk = false; memset(&g_b, 0, sizeof g_b); } o_ClearState(c); }      // everything that was bound is gone: also what the mod knows of it
 // Tests: does the thread that is here hold the engine's lock for its context? (what: 0 a load, 1 the first pass of the mod, 2 Present)
 int g_lockSeen[3][3]; DWORD g_lockThread[3];
 CRITICAL_SECTION* EngineLock() { static CRITICAL_SECTION* l = nullptr; static DWORD t = 0; if (l || GetTickCount() - t < 1000) return l; t = GetTickCount(); extern void* RenderDev(); uint8_t* d = (uint8_t*)RenderDev(); if (!d || !g_ctx) return nullptr;
@@ -364,17 +370,18 @@ int g_unseen = 0; DWORD g_drawThread = 0;
 static void LockNote(int k);
 static HRESULT SM Hk_Present(IDXGISwapChain* s, UINT sync, UINT fl) {
     if (fl & DXGI_PRESENT_TEST) { const HRESULT hr = o_Present(s, sync, fl); if (hr == DXGI_STATUS_OCCLUDED && !g_usingDxvk) { ++g_unseen; Fence(hr); } return hr; }      // the game asks whether anybody sees it; if not, it draws on but shows nothing
-    LockNote(2); g_drawThread = GetCurrentThreadId(); RendererShowsPictures(); if (g_f.toned && !g_f.final) { g_f.final = true; PostFinal(g_ctx); } { void PostCurve(Ctx*); PostCurve(g_ctx); }
+    LockNote(2); g_drawThread = GetCurrentThreadId(); s_realOk = false;      /* (what the mod draws at the end of a picture has places of its own: the next picture must not think that its last one is still set) */ RendererShowsPictures(); if (g_f.toned && !g_f.final) { g_f.final = true; PostFinal(g_ctx); } { void PostCurve(Ctx*); PostCurve(g_ctx); }
     CapFrame(); RemoteFrame(s); GpuFrame(g_ctx, g_dev); InterlockedIncrement(&g_frameNo);
     MotionFrame(); PostFrame(); WaterFrame(); if (g_cfg.dbgRemote && g_ctx) { void WaterCounted(Ctx*); g_mine = true; WaterCounted(g_ctx); g_mine = false; } const int ix = g_f.index + 1; memset(&g_f, 0, sizeof g_f); g_f.index = ix; s_votes = s_voteDraws = 0; if (!PostJitter(g_f.jx, g_f.jy)) g_f.jx = g_f.jy = 0;
-    extern bool DisplayManaged(); extern void PaceFrame(); if (!DisplayManaged()) return o_Present(s, sync, fl);
-    const HRESULT hr = o_Present(s, g_cfg.vsync ? 1 : 0, fl & ~DXGI_PRESENT_TEST); if (!g_usingDxvk) { s_sent = 0; Fence(hr); } PaceFrame(); { static HRESULT last = S_OK; if (hr != last) { last = hr; Log("The picture is shown: %08lx", hr); } } return hr;
+    extern bool DisplayManaged(); extern void PaceFrame(), HoldForScreen(); if (!DisplayManaged()) return o_Present(s, sync, fl);
+    const HRESULT hr = o_Present(s, g_cfg.vsync ? 1 : 0, fl & ~DXGI_PRESENT_TEST); if (!g_usingDxvk) { s_sent = 0; Fence(hr); } HoldForScreen(); PaceFrame(); { static HRESULT last = S_OK; if (hr != last) { last = hr; Log("The picture is shown: %08lx", hr); } } return hr;
 }
 static HRESULT SM Hk_Resize(IDXGISwapChain* s, UINT n, UINT w, UINT h, DXGI_FORMAT f, UINT fl) { GfxBackBuffer(s, true); PostLost(); g_sceneDsv = nullptr; s_realOk = false; HRESULT hr = o_Resize(s, n, w, h, f, fl); Log("ResizeBuffers %u buffers %ux%u format %d flags %x -> %08lx", n, w, h, (int)f, fl, hr); return hr; }
 static HRESULT SM Hk_SetFull(IDXGISwapChain* s, BOOL on, IDXGIOutput* o) { extern bool DisplayManaged(); if (DisplayManaged()) return S_OK; HRESULT hr = o_SetFull(s, on, o); Log("SetFullscreenState %d -> %08lx", on, hr); return hr; }
 static HRESULT SM Hk_ResizeTarget(IDXGISwapChain* s, const DXGI_MODE_DESC* m) { extern bool DisplayManaged(); if (DisplayManaged()) return S_OK; HRESULT hr = o_ResizeTarget(s, m); Log("ResizeTarget %ux%u %u/%u -> %08lx", m->Width, m->Height, m->RefreshRate.Numerator, m->RefreshRate.Denominator, hr); return hr; }
 
 StateKeep::StateKeep(ID3D11DeviceContext* k) : c(k) {
+    hold = EngineLock(); if (hold) EnterCriticalSection(hold);
     was = g_mine; g_mine = true; c->OMGetRenderTargets(4, rtv, &dsv); c->OMGetBlendState(&bs, bf, &bm); c->OMGetDepthStencilState(&ds, &sr); c->RSGetState(&rs); c->IAGetInputLayout(&il); c->IAGetPrimitiveTopology(&pt); c->IAGetVertexBuffers(0, 2, vb, st, of); c->IAGetIndexBuffer(&ib, &ibf, &ibo);
     c->VSGetShader(&vs, nullptr, nullptr); c->PSGetShader(&ps, nullptr, nullptr); c->VSGetConstantBuffers(0, 1, &vcb); c->PSGetConstantBuffers(0, 1, &pcb); c->PSGetShaderResources(0, 8, srv); c->PSGetSamplers(0, 4, sm); nvp = 2; c->RSGetViewports(&nvp, vp);
 }
@@ -384,7 +391,7 @@ StateKeep::~StateKeep() {
     c->VSSetShader(vs, nullptr, 0); c->PSSetShader(ps, nullptr, 0); c->VSSetConstantBuffers(0, 1, &vcb); c->PSSetConstantBuffers(0, 1, &pcb); c->PSSetShaderResources(0, 8, srv); c->PSSetSamplers(0, 4, sm); if (nvp) c->RSSetViewports(nvp, vp);
     for (auto* x : rtv) if (x) x->Release(); if (dsv) dsv->Release(); if (bs) bs->Release(); if (ds) ds->Release(); if (rs) rs->Release(); if (il) il->Release(); for (auto* x : vb) if (x) x->Release(); if (ib) ib->Release();
     if (vs) vs->Release(); if (ps) ps->Release(); if (vcb) vcb->Release(); if (pcb) pcb->Release(); for (auto* x : srv) if (x) x->Release(); for (auto* x : sm) if (x) x->Release();
-    g_mine = was; if (g_gpuTime && !was) GpuMark(c, RoleName(g_b.rt0 ? g_b.rt0 : g_b.ds));
+    g_mine = was; if (g_gpuTime && !was) GpuMark(c, RoleName(g_b.rt0 ? g_b.rt0 : g_b.ds)); if (hold) LeaveCriticalSection(hold);
 }
 
 template <class T> static void VH(void* obj, int i, T hook, T* orig) { if (void* o = VtableHook(obj, i, (void*)hook)) if (!*orig) *orig = (T)o; }
@@ -410,6 +417,10 @@ static void MakeStandIn(ID3D11DeviceContext* c) {
     for (int i = 0; i < kCtx; ++i) s_standIn->table[i] = Code({0x8B, 0x44, 0x24, 0x04, 0x8B, 0x40, 0x04, 0x89, 0x44, 0x24, 0x04, 0x8B, 0x08, 0xFF, 0xA1}, i * 4, {}); }
 ID3D11DeviceContext* ContextForGame(ID3D11DeviceContext* c) { return s_standIn && s_standIn->real == c ? (ID3D11DeviceContext*)s_standIn : c; }
 static void (SM *o_GetContext)(ID3D11Device*, ID3D11DeviceContext**); static void SM Hk_GetContext(ID3D11Device* d, ID3D11DeviceContext** o) { o_GetContext(d, o); if (o && InGameCode(__builtin_return_address(0))) *o = ContextForGame(*o); }
+// Direct3D's context is not made for two threads at once. The game draws in one, prepares a level's things in another and loads textures in a third, with a lock of its own around it. The black sides next to a loading screen were drawn without that lock at first: once in
+// all the tests of 1.02 the mod and the game wrote to the same place, and the Vulkan layer crashed a moment later. Now the mod takes the lock whenever it draws (StateKeep), and Direct3D's own guard, which the game leaves off, is on as well: with it one call waits for the other.
+bool ContextGuard(bool on) { ID3D10Multithread* m = nullptr; if (!g_dev || (FAILED(g_dev->QueryInterface(__uuidof(ID3D10Multithread), (void**)&m)) && (!g_ctx || FAILED(g_ctx->QueryInterface(__uuidof(ID3D10Multithread), (void**)&m)))) || !m) { Log("No guard for the context"); return false; }
+    const BOOL was = m->SetMultithreadProtected(on), is = m->GetMultithreadProtected(); m->Release(); Log("The guard for the context: %d, was %d", (int)is, (int)was); return is != 0; }
 void HookDevice(ID3D11Device* d, ID3D11DeviceContext* c) {
     if (g_dev && g_dev != d) WaterLost(); g_dev = d; g_ctx = c; memset(&g_b, 0, sizeof g_b); s_realOk = false;
     IDXGIDevice* gd = nullptr; IDXGIAdapter* ad = nullptr; IDXGIFactory2* fa = nullptr; static bool said = false;
@@ -418,11 +429,12 @@ void HookDevice(ID3D11Device* d, ID3D11DeviceContext* c) {
         if (!o_CreateSwapHwnd) CodeHook((*(void***)fa)[15], (void*)&Hk_CreateSwapHwnd, (void**)&o_CreateSwapHwnd, "CreateSwapChainForHwnd"); }
     if (fa) fa->Release(); if (ad) ad->Release(); if (gd) gd->Release();
     if (g_cfg.dbgBare) return;
+    ContextGuard(true);
     VH(d, 3, &Hk_CreateBuffer, &o_CreateBuffer); VH(d, 5, &Hk_CreateTex, &o_CreateTex); VH(d, 7, &Hk_CreateSRV, &o_CreateSRV); VH(d, 9, &Hk_CreateRTV, &o_CreateRTV); VH(d, 10, &Hk_CreateDSV, &o_CreateDSV); VH(d, 11, &Hk_CreateIL, &o_CreateIL);
     VH(d, 12, &Hk_CreateVS, &o_CreateVS); VH(d, 15, &Hk_CreatePS, &o_CreatePS); VH(d, 20, &Hk_CreateBS, &o_CreateBS); VH(d, 21, &Hk_CreateDS, &o_CreateDS); VH(d, 23, &Hk_CreateSampler, &o_CreateSampler);
     if (!g_usingDxvk) { MakeStandIn(c); VH(d, 40, &Hk_GetContext, &o_GetContext); }
     CH(c, 7, &Hk_VSSetCB, &o_VSSetCB); CH(c, 8, &Hk_PSSetSRV, &o_PSSetSRV); CH(c, 9, &Hk_PSSetShader, &o_PSSetShader); CH(c, 10, &Hk_PSSetSamplers, &o_PSSetSamplers); CH(c, 11, &Hk_VSSetShader, &o_VSSetShader); CH(c, 12, &Hk_DrawIndexed, &o_DrawIndexed); CH(c, 13, &Hk_Draw, &o_Draw); CH(c, 14, &Hk_Map, &o_Map); CH(c, 15, &Hk_Unmap, &o_Unmap);
-    CH(c, 16, &Hk_PSSetCB, &o_PSSetCB); CH(c, 17, &Hk_IASetIL, &o_IASetIL); CH(c, 18, &Hk_IASetVB, &o_IASetVB); CH(c, 19, &Hk_IASetIB, &o_IASetIB); CH(c, 33, &Hk_OMSet, &o_OMSet); CH(c, 35, &Hk_OMSetBlend, &o_OMSetBlend); CH(c, 36, &Hk_OMSetDepth, &o_OMSetDepth);
+    CH(c, 16, &Hk_PSSetCB, &o_PSSetCB); CH(c, 110, &Hk_ClearState, &o_ClearState); CH(c, 17, &Hk_IASetIL, &o_IASetIL); CH(c, 18, &Hk_IASetVB, &o_IASetVB); CH(c, 19, &Hk_IASetIB, &o_IASetIB); CH(c, 33, &Hk_OMSet, &o_OMSet); CH(c, 35, &Hk_OMSetBlend, &o_OMSetBlend); CH(c, 36, &Hk_OMSetDepth, &o_OMSetDepth);
     CH(c, 44, &Hk_SetVP, &o_SetVP); CH(c, 45, &Hk_SetSc, &o_SetSc); CH(c, 46, &Hk_CopySub, &o_CopySub); CH(c, 47, &Hk_CopyRes, &o_CopyRes); if (!g_usingDxvk) CH(c, 48, &Hk_UpdateSub, &o_UpdateSub); CH(c, 50, &Hk_ClearRTV, &o_ClearRTV); CH(c, 53, &Hk_ClearDSV, &o_ClearDSV);
 }
 void ShadowSize() { static bool ok = GV<uint32_t>(0x10e0c28c) == 0x400; if (!ok) return; const uint32_t n = (uint32_t)std::max(1024, std::min(8192, g_cfg.shadowRes)); WriteMem(G(0x10e0c28c), &n, 4); }

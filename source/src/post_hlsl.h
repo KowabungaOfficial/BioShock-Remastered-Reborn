@@ -233,10 +233,13 @@ static const char kSsrPut[] = R"(
 Texture2D t0 : register(t0);
 float4 main(V i) : SV_Target { float4 s = 0; [unroll] for (int y = -1; y <= 1; ++y) [unroll] for (int x = -1; x <= 1; ++x) { float4 q = t0.SampleLevel(sL, i.uv + float2(x, y) * cS.zw * 1.5, 0); s += float4(q.rgb * q.a, q.a); } s /= 9; return float4(s.rgb, saturate(s.a)); }
 )";
-// Rays that spread from what shines
+// Rays that spread from what shines (cP.x: how strong), and the short rays of a glare around the strongest lights (cP.y)
 static const char kRays[] = R"(
-Texture2D t0 : register(t0);
-float4 main(V i) : SV_Target { float2 c = float2(0.5, 0.45), d = (c - i.uv) * 0.55 / 40; float n = frac(52.9829189 * frac(dot(i.p.xy, float2(0.06711056, 0.00583715)))); float2 u = i.uv + d * n; float3 s = 0; float w = 1; [loop] for (int k = 0; k < 40; ++k) { s += t0.SampleLevel(sL, u, 0).rgb * w; w *= 0.955; u += d; } return float4(s / 17, 1); }
+Texture2D t0 : register(t0); Texture2D t1 : register(t1);
+float3 Glare(V i) { float3 s = 0; const float2 a[4] = {float2(0.94, 0.34), float2(-0.94, -0.34), float2(0.34, -0.94), float2(-0.34, 0.94)}; float n = frac(52.9829189 * frac(dot(i.p.xy, float2(0.06711056, 0.00583715))));
+    [unroll] for (int j = 0; j < 4; ++j) { float2 d = a[j] * cO.zw * cO.y * 0.0036, u = i.uv + d * n; float w = 1; [loop] for (int k = 0; k < 28; ++k) { float3 b = t1.SampleLevel(sL, u, 0).rgb; s += b * b * w; w *= 0.87; u += d; } } return s / 9; }
+float3 Rays(V i) { float2 c = float2(0.5, 0.45), d = (c - i.uv) * 0.55 / 40; float n = frac(52.9829189 * frac(dot(i.p.xy, float2(0.06711056, 0.00583715)))); float2 u = i.uv + d * n; float3 s = 0; float w = 1; [loop] for (int k = 0; k < 40; ++k) { s += t0.SampleLevel(sL, u, 0).rgb * w; w *= 0.955; u += d; } return s / 17; }
+float4 main(V i) : SV_Target { float3 s = 0; [branch] if (cP.x > 0) s += Rays(i) * cP.x; [branch] if (cP.y > 0) s += Glare(i) * cP.y; return float4(s, 1); }
 )";
 // The engine's test of a place against a light's shadow map with sixteen turned samples in place of its nine fixed ones
 static const char kShadow[] = R"(
