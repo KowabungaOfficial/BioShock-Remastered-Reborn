@@ -76,19 +76,21 @@ Features
 
 The sign of the Medical Pavilion at 4K, cut out and enlarged:
 
-![The snakes of the sign: stairs on every edge in the original, smooth with the mod](images/edges.png)
+![The snakes of the sign: stairs on every edge in the remaster, smooth with the mod](images/edges.png)
 
 The floor of the Medical Pavilion at 4K, cut out:
 
-![Big stones on a bare floor in the original; with the mod the small stones between them are there from this distance, too](images/details.png)
+![Big stones on a bare floor in the remaster; with the mod the small stones between them are there from this distance, too](images/details.png)
+
+**The Reborn textures are faithful to the artwork of the original 2007 game:** its colors, patterns and materials, at a quality that fits the remaster. They aren't copies. They were made anew for this mod, mostly from the remaster's own textures, and nothing from the 2007 game's files is included.
 
 The floor show poster and a corner of the Fleet Hall in Fort Frolic, a stone wall in Olympus Heights and the paper doors of Arcadia (all in the game, some brightened, both sides alike):
 
-![The poster is pale in the original and bright orange with the mod; the corner wears parts of other things in the original and herringbone with the mod; the wall is dark and broken in the original and light stone with golden rails and a band of golden fans with the mod; the doors are gray in the original and lit from behind with the mod](images/textures.png)
+![The poster is pale in the remaster and bright orange with the mod; the corner wears parts of other things in the remaster and herringbone with the mod; the wall is dark and broken in the remaster and light stone with golden rails and a band of golden fans with the mod; the doors are gray in the remaster and lit from behind with the mod](images/textures.png)
 
 The wallpaper of Robertson's Tobaccoria in Fort Frolic, the ceiling of Andrew Ryan's office and the sign of the Fighting McDonagh's in Neptune's Bounty (the first two brightened, both sides alike):
 
-![The wallpaper is brown with a different pattern in the original and gray green with rows of drops with the mod; the ceiling is dull and some of its tiles stick out in the original, warm and flat with the mod; the leaves around the sign are flat in the original and shine like metal with the mod](images/textures2.png)
+![The wallpaper is brown with a different pattern in the remaster and gray green with rows of drops with the mod; the ceiling is dull and some of its tiles stick out in the remaster, warm and flat with the mod; the leaves around the sign are flat in the remaster and shine like metal with the mod](images/textures2.png)
 
 The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were. Their edges are a little softer, and things far down a room have shadows, too.
 
