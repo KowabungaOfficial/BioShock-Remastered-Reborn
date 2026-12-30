@@ -1,10 +1,25 @@
 # Tests, benchmarks and known issues
 
-Version 1.02, tested on 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.03, tested on 30 December 2026 (what is new in 1.03), 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
 Four small changes came last in 1.00: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs and the long watch for shadows were done before them and not repeated.
+
+
+New in 1.03
+-------
+
+| Test | Result |
+| --- | --- |
+| The remade textures (poster, corner of the Fleet Hall, stand of the fossils, paper doors, wallpaper, stone wall, wooden ceiling, tavern sign): the same frozen view with the texture of 2007, with the remaster's and with the new one, each level loaded anew for it | Passed by pictures: 15 views, same place and light. Measured in the game, the colors of wallpaper, corner and stone wall are within 3 of 255 of those of 2007. The poster and the paper doors are a little brighter |
+| The repairs on things that never move, which 1.02 left out: posters, rubble, curved walls, pillars in the laboratories | Passed by pictures in 22 places |
+| Programs of the graphics card that are missing for the new textures | None, in every level loaded |
+| Five levels one after the other, three times | Passed: 1,654, 1,623 and 1,616 MB of memory free after each round |
+| Stress with 1.03, Vulkan: random settings, places, walks, shots and level changes | Passed with the finished file: 8 minutes, no crash and no error of the engine. 350 settings, 89 places, 86 walks, 58 shots, 34 pauses, 14 levels, 33 changes of the weapon, never less than 1,332 MB of memory free |
+| Fix Wrong Textures and Remake Lost Textures, off and on | Passed by pictures: walls and wallpaper change at once, things that never move (posters, the corner of the Fleet Hall) after the next loading. The help text says so now, the only change after the tests |
+
+The menu, the controllers, DirectX 11, the update and the saves are as in 1.02 and were not tested again.
 
 
 New in 1.02

@@ -56,7 +56,7 @@ Features
 - **Shadows:** maps up to 8192 (the game's own: 1024), where every shadow gets more points, also small ones and those far away, soft edges with 16 samples, or edges that get softer the further a shadow is from what casts it, and shadows of things far down the room that had none.
 - **Lighting:** ambient occlusion, sixteen bits for each color so that dark rooms and fog have no bands.
 - **Reflections:** the game's own real time reflections stay, drawn at full size. Reflective Water is new and on. Screen space reflections are an addition and off as they come.
-- **Textures:** things that had the wrong texture in the remaster, or none, have the right one again, out of the game's own files. What was lost was made anew from the remaster's own textures: two pictures, and sixteen with other colors. Nothing is upscaled. Two options turn it off.
+- **Textures:** things that had the wrong texture in the remaster, or none, have the right one again, out of the game's own files. What was lost was made anew from the remaster's own textures: walls, wallpaper, a ceiling, paper doors, the sign of the Fighting McDonagh's and more, and thirteen others have their colors of 2007 back. Nothing is upscaled. Two options turn it off.
 - **Reflective water:** water mirrors the room around it, with the lamps and walls that are really there. The game shows the same fixed picture in all of it. The strength can be set.
 - **Distance:** people and things keep their best models, small things, lights and effects are drawn further away, textures are loaded long before you see them, 16x texture filter.
 - **One switch each:** bloom, depth of field, fog, indoor fog, atmospheric effects, light shafts, sun rays, heat haze, color tint, radial blur, gaussian blur, blood and water on the screen, soft particles, eye adaptation, motion blur, god rays, sun glare, halo glow, lens flare, lens dirt, vignette, chromatic aberration, film grain, lens distortion, color grading (brightness, contrast, gamma, saturation, vibrance, temperature), head bob, weapon sway, camera shake, recoil, idle animations. One button brings the original look back.
@@ -71,7 +71,7 @@ Features
 - **Vertical sync** also works when the graphics driver is set not to wait for the screen: the mod waits for it then.
 - **Startup:** an option skips the startup movies. The game no longer waits up to ten seconds for its launcher.
 - **Backups of the last five saves,** in the folder `Save Backups` next to the game's saves.
-- **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks once, with both versions: Update Available (1.02 → 1.03). Yes loads the release, installs it and starts the game again, with every setting and save as it was. No asks again after the next start. Never Show Again turns the check off, until you turn it on again on the page Game, Sound, Updates. Nothing is ever loaded or installed without a Yes.
+- **Updates:** a few seconds after the start the mod looks at this page's releases. When there is a newer one, the main menu asks once, with both versions: Update Available (1.03 → 1.04). Yes loads the release, installs it and starts the game again, with every setting and save as it was. No asks again after the next start. Never Show Again turns the check off, until you turn it on again on the page Game, Sound, Updates. Nothing is ever loaded or installed without a Yes.
 
 
 The edge of a shadow on a table, and pipes at 4K, both cut out and enlarged:
@@ -80,9 +80,9 @@ The edge of a shadow on a table, and pipes at 4K, both cut out and enlarged:
 
 ![Pipes: stairs on every edge in the original, smooth with the mod](images/edges.png)
 
-The sign of the Fighting McDonagh's, a corner of the Fleet Hall and a wall in the Farmer's Market, cut out and enlarged (the first two are brightened, both sides alike):
+The floor show poster and a corner of the Fleet Hall in Fort Frolic, a stone wall in Olympus Heights and the paper doors of Arcadia (all in the game, some brightened, both sides alike):
 
-![The sign has white edges in the original and wooden ones with the mod; the corner wears parts of other things in the original and its own ribs with the mod; the wall is dark in the original and light plaster with the mod](images/textures.png)
+![The poster is pale in the original and bright orange with the mod; the corner wears parts of other things in the original and herringbone with the mod; the wall is dark and broken in the original and light stone with golden rails with the mod; the doors are gray in the original and lit from behind with the mod](images/textures.png)
 
 The mod keeps the look of the game. Seen as a whole picture, the shadows are where they were and as dark as they were: what changes is their edges, and the shadows far down a room.
 
@@ -113,12 +113,17 @@ Fixes
 - **Materials that did not use what was made for them.** It comes out of the remaster's own files:
     - Neptune's Bounty and five more levels: the stainless steel of the freezers.
     - Point Prometheus and the Proving Grounds: the broken black marble with the golden diamond, which was field stones.
-    - Arcadia: the paper doors, which let a little light through again.
     - Apollo Square: the dead cats, which had no texture at all. Theirs was in the files, but nothing pointed to it.
-    - The rounded corners of the Fleet Hall's ceiling, the stands of the fossils in the Proving Grounds and loose pieces of wood, which wore the wrong part of a picture.
+    - Loose pieces of wood, which wore the wrong part of a picture.
 - **Lost textures, made anew** from the remaster's own ones:
-    - The sign of the Fighting McDonagh's and the television in Andrew Ryan's office.
-    - Sixteen textures of walls, floors, ceilings and rubble that had become much darker or paler have the colors of 2007 again.
+    - Fort Frolic: the rounded corners of the Fleet Hall have their herringbone again, and Robertson's Tobaccoria its gray green wallpaper. The floor show posters are bright orange again, and the man on them calls out to you.
+    - Olympus Heights, Apollo Square and the Proving Grounds: light stone walls with fine cracks and golden rails.
+    - Andrew Ryan's office: the star pattern of the ceiling in its warm wood, with all tiles lying flat, and the television.
+    - Arcadia: the light behind the paper doors.
+    - Neptune's Bounty: the sign of the Fighting McDonagh's with its glowing leaves.
+    - Proving Grounds: the copper stands of the fossils.
+    - Twelve more textures of walls, floors, ceilings and rubble that had become much darker or paler have the colors of 2007 again.
+    - All of this reaches things that never move, too. In 1.02 some posters, stones, curved walls and pillars were left out.
 - **The lamps of turrets** are dark until they see you, and go out when they are switched off or shot to pieces, as in 2007. In the remaster they are always lit.
 
 
