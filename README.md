@@ -13,31 +13,13 @@ The mod is `d3d11.dll`, which sits next to the game, plus the `BioShockReborn` f
 Screenshots
 -------
 
-Six places in all three versions. From left to right: the remaster, the original 2007 game, and Reborn. Each was taken in the game itself at 3840x2160, from the same spot and with the same field of view, without enemies and interface. The remaster has its original look, Reborn the mod's own settings. Click one to see it larger.
+In the game at 3840x2160 with the mod's own settings, shown here at half that size:
 
-Medical Pavilion:
-
-![Medical Pavilion in the remaster, in 2007 and with Reborn: the entrance of the Medical Pavilion](images/game-medical.jpg)
-
-Neptune's Bounty:
-
-![Neptune's Bounty in the remaster, in 2007 and with Reborn: a pier in Neptune's Bounty with a big lamp and the crab of a sign](images/game-neptune.jpg)
-
-The tunnel to Neptune's Bounty:
-
-![The tunnel to Neptune's Bounty in the remaster, in 2007 and with Reborn: a glass tunnel under the sea with stairs](images/game-tunnel.jpg)
-
-Fort Frolic:
-
-![Fort Frolic in the remaster, in 2007 and with Reborn: red light, neon and the frozen door of Poseidon Plaza](images/game-frolic.jpg)
-
-Arcadia:
-
-![Arcadia in the remaster, in 2007 and with Reborn: a lit door behind wooden beams, plants and a wheelbarrow](images/game-arcadia.jpg)
-
-The waterfall in Arcadia:
-
-![The waterfall in Arcadia in the remaster, in 2007 and with Reborn: a small waterfall under a tree](images/game-waterfall.jpg)
+| | |
+| --- | --- |
+| ![Medical Pavilion](images/game-medical.jpg) | ![Neptune's Bounty](images/game-neptune.jpg) |
+| ![Fort Frolic](images/game-frolic.jpg) | ![Arcadia](images/game-arcadia.jpg) |
+| ![The tunnel to Neptune's Bounty](images/game-tunnel.jpg) | ![The waterfall in Arcadia](images/game-waterfall.jpg) |
 
 The options and the question about an update: [Where the options are](#where-the-options-are).
 
