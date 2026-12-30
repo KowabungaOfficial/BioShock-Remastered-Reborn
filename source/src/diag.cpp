@@ -18,6 +18,7 @@ void CrashWrite(EXCEPTION_POINTERS* e, const char* what) {
         MEMORY_BASIC_INFORMATION mb; if (!VirtualQuery((void*)(uintptr_t)v, &mb, sizeof mb) || !(mb.Protect & 0xF0)) continue; (void)m; char t[300]; Where(v, t, sizeof t); s += " "; s += t; ++k; }
     Log("%s %08lX at %s (reads/writes %lu %08lX), eax %08lX ebx %08lX ecx %08lX edx %08lX esi %08lX edi %08lX, thread %lu", what, e->ExceptionRecord->ExceptionCode, w, e->ExceptionRecord->NumberParameters > 1 ? (DWORD)e->ExceptionRecord->ExceptionInformation[0] : 0, e->ExceptionRecord->NumberParameters > 1 ? (DWORD)e->ExceptionRecord->ExceptionInformation[1] : 0, c.Eax, c.Ebx, c.Ecx, c.Edx, c.Esi, c.Edi, GetCurrentThreadId());
     Log("  called from:%s", s.c_str());
+    if (g_cfg.dbgLog && e->ExceptionRecord->ExceptionCode != 0xE06D7363) { extern void WholeWhere(); WholeWhere(); }
 }
 static LONG CALLBACK Veh(EXCEPTION_POINTERS* e) {
     const DWORD c = e->ExceptionRecord->ExceptionCode;

@@ -21,6 +21,7 @@ ShaderInfo* ShaderRead(const void* code, size_t n, int stage) {
         }
         break;
     }
+    bool ProgramName(uint64_t hash, char* to, size_t n); if (!strstr(s->name, "_hlsl")) ProgramName(s->hash, s->name, sizeof s->name);      // (one of the original's)
     static const struct { const char* n; ShaderKind k; } kK[] = {{"Base_hlsl", SK_BASE}, {"GlobalLitLighting_hlsl", SK_GLOBALLIT}, {"PerPixelLighting_hlsl", SK_PERPIXEL}, {"LayerLighting_hlsl", SK_LAYER}, {"Particle_hlsl", SK_PARTICLE}, {"Reflection_hlsl", SK_REFLECT},
         {"DepthShadows_hlsl_ObjectShadowDepth", SK_SHADOWDEPTH}, {"DepthShadows_hlsl_ShadowDepthTest", SK_SHADOWTEST}, {"DepthShadows_hlsl_ShadowDepthStencil", SK_SHADOWSTENCIL}, {"Canvas_hlsl", SK_CANVAS}, {"ImageSpace_hlsl_ToneMap", SK_TONEMAP}, {"ImageSpace_hlsl_Blur", SK_BLUR},
         {"PostProcessEffectCommon", SK_POST}, {"ImageSpace_hlsl", SK_IMAGE}, {"Ripples_hlsl", SK_RIPPLE}, {"DepthWater_hlsl", SK_WATERDEPTH}, {"resolution", SK_FXAA}};

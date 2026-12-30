@@ -51,6 +51,14 @@ in the log) what does not match. No file of the game is changed.
   quests.cpp    parts of the story that could get stuck, and the levels' ways
   materials.cpp wrong and lost textures: the lists, and where they are put in
   pictures.cpp  how a texture gets from a file into the game
+  whole.cpp     "Textures: Original 2007": while a level is loaded, the file of
+                the player's own BioShock (2007) is opened next to it, and the
+                things that both have are read out of that one
+  original.cpp  the large textures of that game; programs.cpp: its programs for
+                the graphics card (ShaderCache.pcs10), and the nearest one when
+                a combination is missing (programs.inc: the names of them)
+  twice.cpp     what the remaster and what the original say of a thing. Saved
+                games are always written as the remaster would write them
   water.cpp     water that mirrors the room
   sound.cpp     the echo of the rooms; films.cpp: the films' sound of 2007
   saves.cpp     backups; update.cpp: the update check

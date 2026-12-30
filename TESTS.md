@@ -1,10 +1,46 @@
 # Tests, benchmarks and known issues
 
-Version 1.03, tested on 30 December 2026 (what is new in 1.03), 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.04, tested on 30 December 2026 (what is new in 1.03 and 1.04), 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
 Four small changes came last in 1.00: Weapon Sway, where a window opens, the place of the mod's page in the menu film, and closing with Alt+F4. Each was tested by itself, and the whole menu test and the ordinary starts were run again after the menu's change. The level check, the stress runs and the long watch for shadows were done before them and not repeated.
+
+
+New in 1.04
+-------
+
+The option Textures with its three choices: Reborn, Remaster and Original 2007. Remaster points things with a wrong texture or none to the right one in the game's own files, and uses none of the textures made for this mod. The tests with Original 2007 used the GOG version of BioShock (2007), which lay next to the remaster.
+
+| Test | Result |
+| --- | --- |
+| Original 2007 next to the first game itself: six places in four levels (Medical Pavilion, Neptune's Bounty, Fort Frolic, Arcadia), the camera at the same spot in both games | Passed by pictures: the same walls, floors, things, plants, posters, lamps, light and mist. What differs is the picture itself, which is drawn with the mod's settings |
+| All 14 levels in Original 2007, 24 pictures each at six places, next to the same views with Reborn | Passed by pictures: nothing black, missing or without its texture. Walls, floors and ceilings that go together: more than 99 of 100 in every level that was counted |
+| Changing the choice: the question about the restart, in the main menu and in a level | Passed. No keeps the textures, and so does going back. Yes starts the game again with the new ones: Reborn to Original 2007, Original 2007 to Remaster, Reborn to Remaster. The same quick save was loaded after each restart and looks as it should |
+| Restore the Original Look, with No to its question about the restart | Passed: the picture is the original one, the textures stay |
+| Saved games: saved with each choice and loaded with each other one, in the Medical Pavilion | Passed by pictures, and by reading the files: what a game saved with Original 2007 says about lamps and shapes is what the remaster says, and it names nothing of the first game |
+| Saved with Original 2007, loaded with Reborn, loaded with Original 2007 again, in twelve levels | Passed: no crash |
+| Loading a level with Original 2007 | 6 to 10 seconds in 15 levels, the first one 12. Medical Pavilion, the same way with both: 9.0 seconds, 7.7 with Reborn. A quick load: 7.5 seconds, 6.1 with Reborn |
+| Memory with Original 2007: 15 levels one after the other, with a quick save in each | Passed: never less than 1,648 MB free |
+| Memory with the same level loaded again and again | Grows by a few MB with each loading, with Reborn as well (about 6 MB with Original 2007, 3 MB with Reborn). Not enough to matter in a long evening: 1,759 MB were still free after 11 loadings |
+| Stress, Vulkan: random settings, choices of Textures, places, walks, shots, level changes, quick saves and quick loads | Passed: 10 minutes, no crash. 283 settings, 66 places, 79 walks, 34 shots, 29 pauses, 16 levels, 19 changes of the weapon, 15 saves, never less than 1,229 MB of memory free |
+| Twelve levels one after the other right after that, without closing the game: 29 quick saves and 36 quick loads, each with another choice | Passed: no crash, 1,075 MB of memory free at the end |
+| Remaster next to the untouched remaster and to Reborn, nine things in six levels | Passed by pictures. The dead cats, the freezer steel, the black marble, the corners of the Fleet Hall and the stands of the fossils get what is in the game's own files. The tavern sign, the floor show poster, the wallpaper and the television are as in the untouched remaster. With Fix Wrong Textures off as well, nothing at all is changed |
+| Remaster and Reborn changed back and forth while the black marble is in view | Passed by pictures: each time the right one |
+| Hands, wrench and pistol with Original 2007 | Passed by pictures: they are the first game's. The other weapons were not looked at one by one |
+| The option in the menu, clicked through all three choices in the pause menu | Passed: each shows its own text, and the choice is kept in the settings |
+| Without the first game on the PC | Passed: the menu says that the first game was not found, and the game looks as with Reborn. (Tested by telling the mod that it isn't there) |
+| Settings of 1.03 with Remake Lost Textures off | Passed: Textures is Remaster. With Remake Lost Textures on, which was the default, it is Reborn |
+
+One crash was not explained: an earlier build crashed once in a stress run, at a quick load with Reborn. It did not come back in the tests above, which were made with later builds.
+
+The tests in this list changed the choice while the game ran, which the menu does not allow any more: it always restarts the game. That is easier on the game than what was tested.
+
+Last of all the option moved to the top of the page Image Quality, and Remaster was changed so that it uses none of the remade textures. After that the menu, all three choices in several levels and a stress run of four minutes were tested again: no crash, no error of the engine. The long tests above were not repeated. The restart came at the very end and was tested as the list says.
+
+Found and fixed before the release: the first way of saving with Original 2007 left a broken saved game, and the lists of a level could name textures that were gone, which crashed the game while saving. Both are why the tests above save so often.
+
+The menu's other pages, the controllers, DirectX 11 and the update are as in 1.02 and 1.03 and were not tested again.
 
 
 New in 1.03
@@ -17,7 +53,7 @@ New in 1.03
 | Programs of the graphics card that are missing for the new textures | None, in every level loaded |
 | Five levels one after the other, three times | Passed: 1,654, 1,623 and 1,616 MB of memory free after each round |
 | Stress with 1.03, Vulkan: random settings, places, walks, shots and level changes | Passed with the finished file: 8 minutes, no crash and no error of the engine. 350 settings, 89 places, 86 walks, 58 shots, 34 pauses, 14 levels, 33 changes of the weapon, never less than 1,332 MB of memory free |
-| Fix Wrong Textures and Remake Lost Textures, off and on | Passed by pictures: walls and wallpaper change at once, things that never move (posters, the corner of the Fleet Hall) after the next loading. The help text says so now, the only change after the tests |
+| Fix Wrong Textures and Remake Lost Textures (since 1.04 part of the option Textures), off and on | Passed by pictures: walls and wallpaper change at once, things that never move (posters, the corner of the Fleet Hall) after the next loading. The help text says so now, the only change after the tests |
 
 The menu, the controllers, DirectX 11, the update and the saves are as in 1.02 and were not tested again.
 
@@ -213,5 +249,6 @@ Not tested
 - **Two sound devices.** The test PC has one.
 - **Sun Glare and Atmospheric Effects** were looked at in a few places only.
 - **Real cutscenes on ultrawide.** The lock was tested with a faked scene, and the start of the game was looked at in 21:9.
+- **Original 2007 with other editions of the first game** (Steam, the disc version, other languages). They have the same files under the same names, but only the GOG version was there to try. The museum, the challenge rooms and the main menu have nothing in the first game and look as with Reborn.
 - **The whole game.** The levels were tested one by one for minutes each, not played from start to end.
 - **The first minutes on a new PC,** when the graphics driver has not yet kept any shaders. Short stutters are to be expected then.

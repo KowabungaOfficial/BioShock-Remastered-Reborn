@@ -16,6 +16,7 @@ void SettingsLoad() {
     for (const Key& k : kKeys) { char b[64]; if (GetPrivateProfileStringA(k.sec, k.name, "", b, 64, ini)) Put(k, b); }
     // 1.00 and 1.01 came with a field of view of 75. The game's own is 100: whoever never changed it gets that now
     if (FILE* f = _wfopen(Ini().c_str(), L"rb")) { char l[96] = ""; if (fgets(l, sizeof l, f) && (strstr(l, "Reborn 1.00") || strstr(l, "Reborn 1.01")) && g_cfg.fov == 75.f) { g_cfg.fov = 100.f; g_oldFov = true; } fclose(f); }
+    { char b[8]; if (!GetPrivateProfileStringA("Graphics", "textures", "", b, 8, ini) && GetPrivateProfileStringA("Graphics", "lostTextures", "", b, 8, ini) && !atoi(b)) g_cfg.textures = 0; }      // (what "Remake Lost Textures" was up to 1.03)
     wchar_t w[MAX_PATH] = L""; GetPrivateProfileStringW(L"Sound", L"originalGame", L"", w, MAX_PATH, Ini().c_str()); g_original = w;
 }
 void SettingsSave() {

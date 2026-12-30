@@ -13,7 +13,7 @@ static CRITICAL_SECTION s_cs; static std::map<uint32_t, Asked>* s_live = nullptr
 typedef void* (__thiscall* MallocFn)(void*, uint32_t, uint32_t); typedef void* (__thiscall* ReallocFn)(void*, void*, uint32_t, uint32_t); typedef void (__thiscall* FreeFn)(void*, void*);
 static MallocFn o_malloc; static ReallocFn o_realloc; static FreeFn o_free;
 static void Note(void* p, uint32_t n, uint32_t* bp) {
-    if (!p || n < 4096) return; Asked a = {n, {}};
+    if (!p || n < (g_cfg.dbgLog > 1 ? 16u : 4096u)) return; Asked a = {n, {}};
     for (int i = 0; i < 4; ++i) { uint32_t v[2]; if (!ReadMem((uint32_t)(uintptr_t)bp, v, 8)) break; a.site[i] = v[1] - g_delta; if (v[0] <= (uint32_t)(uintptr_t)bp) break; bp = (uint32_t*)(uintptr_t)v[0]; }
     EnterCriticalSection(&s_cs); (*s_live)[(uint32_t)(uintptr_t)p] = a; LeaveCriticalSection(&s_cs);
 }
@@ -33,7 +33,7 @@ void HeapReport(FILE* f) {
     if (!s_live) return; std::map<std::vector<uint32_t>, std::pair<uint64_t, int>> by; uint64_t all = 0; EnterCriticalSection(&s_cs);
     for (auto& e : *s_live) { auto& r = by[std::vector<uint32_t>(e.second.site, e.second.site + 4)]; r.first += e.second.size; ++r.second; all += e.second.size; } LeaveCriticalSection(&s_cs);
     std::vector<std::pair<uint64_t, std::vector<uint32_t>>> o; for (auto& e : by) o.push_back({e.second.first, e.first}); std::sort(o.rbegin(), o.rend());
-    fprintf(f, "  the game's own blocks from 4 KB: %.1f MB\n", all / 1048576.);
+    fprintf(f, "  the game's own blocks: %.1f MB\n", all / 1048576.);
     for (size_t i = 0; i < o.size() && i < 40; ++i) fprintf(f, "  %7.2f MB in %5d: x%X x%X x%X x%X\n", o[i].first / 1048576., by[o[i].second].second, o[i].second[0], o[i].second[1], o[i].second[2], o[i].second[3]);
 }
 

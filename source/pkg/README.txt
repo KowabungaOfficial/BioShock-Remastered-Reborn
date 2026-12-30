@@ -43,7 +43,7 @@ there is a newer version
 (github.com/KowabungaOfficial/BioShock-Remastered-Reborn). Nothing else is
 sent. When there is one, the main menu asks once:
 
-  Update Available (1.03 -> 1.04)
+  Update Available (1.04 -> 1.05)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -65,19 +65,43 @@ Updates turns this off.
 
 
 
-FILM SOUND OF 2007
-------------------
-The remaster's movies have more strongly compressed sound than those of the
-game of 2007. When that game (BioShock, not Remastered) is on this PC, the mod
-plays the remaster's picture with its sound. It looks in the folders next to
-the remaster and where GOG and Steam have it installed. If it is somewhere
-else, write its folder into BioShockReborn\BioShockReborn.ini:
+THREE LOOKS
+-----------
+Reborn Options, Image Quality, Textures:
+
+  Reborn         the default: the remaster with every repair and all the remade
+                 textures of this mod
+  Remaster       the remaster's own textures. Things with the wrong one or none
+                 get the right one out of the game's own files. None of the
+                 remade textures are used
+  Original 2007  the world as in the first BioShock: its textures, models,
+                 characters, weapons, lamps and light. It is read out of your
+                 own copy of that game, which has to be on this PC
+
+A new choice needs a restart of the game. The menu asks for it when you leave
+the page. Save first: progress since your last save is lost. Saved games go
+with all three.
+
+
+WHERE THE GAME OF 2007 IS
+-------------------------
+Original 2007 and the film sound below need the first BioShock (not
+Remastered) on this PC. The mod looks in the folders next to the remaster and
+where GOG and Steam have it installed. If it is somewhere else, write its
+folder into BioShockReborn\BioShockReborn.ini:
 
   [Sound]
   originalGame=D:\Games\BioShock
 
-The page Game, Sound, Updates says whether it was found. Nothing of that game
-is in the mod.
+The help text of the option says whether it was found. Nothing of that game is
+in the mod, and none of its files is changed.
+
+
+FILM SOUND OF 2007
+------------------
+The remaster's movies have more strongly compressed sound than those of the
+game of 2007. When that game (BioShock, not Remastered) is on this PC, the mod
+plays the remaster's picture with its sound.
 
 
 WHEN SOMETHING IS WRONG
