@@ -1,6 +1,6 @@
 # Tests, benchmarks and known issues
 
-Version 1.04, tested on 30 December 2026 (what is new in 1.03 and 1.04), 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
+Version 1.04, tested on 30 and 31 December 2026 (what is new in 1.03 and 1.04), 29 December 2026 (what is new in 1.01 and 1.02) and 27 December 2026 (everything else, with version 1.00) with the GOG version of BioShock Remastered (1.0.122872) on one PC: Radeon RX 9070 XT, 3840x2160 at 120 Hz, Windows 11. What was not tested is listed at the end.
 
 The tests were run in the game itself. The mod has commands for that (see [BUILDING.txt](source/BUILDING.txt)): they load levels, move the camera the same way twice, press keys, move a test controller, count and time every picture, and take pictures to compare.
 
@@ -16,7 +16,8 @@ The option Textures with its three choices: Reborn, Remaster and Original 2007. 
 | --- | --- |
 | Original 2007 next to the first game itself: six places in four levels (Medical Pavilion, Neptune's Bounty, Fort Frolic, Arcadia), the camera at the same spot in both games | Passed by pictures: the same walls, floors, things, plants, posters, lamps, light and mist. What differs is the picture itself, which is drawn with the mod's settings |
 | All 14 levels in Original 2007, 24 pictures each at six places, next to the same views with Reborn | Passed by pictures: nothing black, missing or without its texture. Walls, floors and ceilings that go together: more than 99 of 100 in every level that was counted |
-| Changing the choice: the question about the restart, in the main menu and in a level | Passed. No keeps the textures, and so does going back. Yes starts the game again with the new ones: Reborn to Original 2007, Original 2007 to Remaster, Reborn to Remaster. The same quick save was loaded after each restart and looks as it should |
+| Changing the choice: the question about the restart, in the main menu and in a level | Passed. No keeps the textures, and so does going back. Yes starts the game again with the new ones |
+| All six ways to change it, one after the other in the pause menu: Reborn, Original 2007, Remaster, Reborn, Remaster, Original 2007, Reborn. After each restart the quick save of the choice before was loaded and saved again, and a second level loaded | Passed: no crash. Measured in two places, two pictures of the same choice differ by less than 0.4 of 255 whichever choice came before, so nothing of the old one stays behind |
 | Saved games: saved with each choice and loaded with each other one, in the Medical Pavilion | Passed by pictures, and by reading the files: what a game saved with Original 2007 says about lamps and shapes is what the remaster says, and it names nothing of the first game |
 | Saved with Original 2007, loaded with Reborn, loaded with Original 2007 again, in twelve levels | Passed: no crash |
 | Loading a level with Original 2007 | 6 to 10 seconds in 15 levels, the first one 12. Medical Pavilion, the same way with both: 9.0 seconds, 7.7 with Reborn. A quick load: 7.5 seconds, 6.1 with Reborn |
@@ -31,11 +32,26 @@ The option Textures with its three choices: Reborn, Remaster and Original 2007. 
 | Without the first game on the PC | Passed: the menu says that the first game was not found, and the game looks as with Reborn. (Tested by telling the mod that it isn't there) |
 | Settings of 1.03 with Remake Lost Textures off | Passed: Textures is Remaster. With Remake Lost Textures on, which was the default, it is Reborn |
 
-One crash was not explained: an earlier build crashed once in a stress run, at a quick load with Reborn. It did not come back in the tests above, which were made with later builds.
+Characters and shine, 31 December, with the finished build of 1.04 or one that differs from it only in the commands for tests:
+
+| Test | Result |
+| --- | --- |
+| The people of twelve levels, living and dead, up to 27 in each, photographed from two or four sides, with Reborn and with Original 2007 | Passed by pictures: nobody without a skin, with the wrong one or with holes. In Olympus Heights the camera looked at the ceiling at first, so its people were taken again |
+| Seams of the skins, Reborn and Remaster: the bodies as the graphics card gets them, and the color on both sides of every seam, for eight bodies with all their skins | Passed: the seams lie along the edges of the clothes. None can be seen on the elbows, arms or necks of the women, and the light on both sides of a seam is the same. The skins are the remaster's own, the mod changes none of them |
+| Seams of the skins, Original 2007 | Two women's bodies were measured. The first game's own skins have a few seams, for example along Baby Jane's sleeves and sides. They are left as they are |
+| Shine of the characters | With Reborn exactly the remaster's: the same materials and values. With Original 2007 it is the first game's, whose dresses shine more |
+| Five dead bodies of the Medical Pavilion and Fort Frolic with Original 2007 next to the first game itself | Passed by pictures: the same skins and a similar shine. The angle was not the same in both games, so this was only judged by eye |
+| Shine of everything that Reborn gives another texture or color, worked out from the materials and textures of the remaster, Reborn and 2007 | Nine were shinier than in the remaster without a reason, above all the walls and pillars of the laboratories in Point Prometheus, and one was too dull. All ten are corrected (below) |
+| The untouched remaster next to Reborn: twelve places in each of 15 levels, and up to ten views of each changed texture, 469 pairs of pictures in all | Passed: no wrong and no missing texture, nothing shinier than in the remaster but what is named below, only the changes that Reborn makes on purpose. Lamps, mist and water move and are never quite the same. Four levels were taken again, because the light or the camera was not the same in both pictures |
+
+Found and fixed with these tests:
+
+- **A rare crash when a saved game or a level was loaded.** The mod kept using the lamp of a turret from the level before, when the new level happened to lie at the same place in memory. It was in 1.03 too and could happen with every choice of Textures. It is very likely also the crash that an earlier build of 1.04 had once in a stress run. After the fix: 17 times another level and then a quick load, 30 levels loaded in one go and a stress run of four minutes with eight levels and six saves, all without a crash.
+- **Too much shine with Reborn:** the walls and pillars of the laboratories, the damaged plaster of the Farmer's Market, the curved stone walls, the wallpaper, the freezer steel, the television, the rounded corners of the Fleet Hall and the stands of the fossils shine as much as in the remaster now or as in 2007. The gray concrete blocks had lost half of their shine and have it back. The sign of the Fighting McDonagh's and the black marble shine as in 2007, on purpose.
 
 The tests in this list changed the choice while the game ran, which the menu does not allow any more: it always restarts the game. That is easier on the game than what was tested.
 
-Last of all the option moved to the top of the page Image Quality, and Remaster was changed so that it uses none of the remade textures. After that the menu, all three choices in several levels and a stress run of four minutes were tested again: no crash, no error of the engine. The long tests above were not repeated. Then came the restart, tested as the list says. At the very end the settings Fix Wrong Textures and Restore the Original Look went out: the fixes are always on now. The menu, the restart, the start with the settings of 1.03 and a stress run of two minutes with four levels were tested once more with the finished file: no crash.
+Last of all the option moved to the top of the page Image Quality, and Remaster was changed so that it uses none of the remade textures. After that the menu, all three choices in several levels and a stress run of four minutes were tested again: no crash, no error of the engine. The long tests above were not repeated. Then came the restart, tested as the list says. At the very end the settings Fix Wrong Textures and Restore the Original Look went out: the fixes are always on now. The menu, the restart, the start with the settings of 1.03 and a stress run of two minutes with four levels were tested once more: no crash.
 
 Found and fixed before the release: the first way of saving with Original 2007 left a broken saved game, and the lists of a level could name textures that were gone, which crashed the game while saving. Both are why the tests above save so often.
 

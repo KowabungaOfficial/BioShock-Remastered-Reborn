@@ -127,7 +127,7 @@ int g_questsOff = 0;      // tests: as the game does it
 static UObj* s_level = nullptr; static float s_time = 0; static std::string s_name;
 void QuestsTick() {
     static DWORD last = 0; const DWORD t = GetTickCount(); if (t - last < 500) return; last = t; UObj* l = LevelNow(); UObj* li = LevelInfoNow(); if (!l || !li) { s_level = nullptr; return; }
-    static const Field ts = FieldIn("LevelInfo", "TimeSeconds"); const float now = ts.ok() ? li->At<float>(ts.off) : 0; if (l != s_level || now < s_time) { s_level = nullptr; } s_time = now;      // (a level that is loaded again can lie at the same place; its clock starts anew)
+    static const Field ts = FieldIn("LevelInfo", "TimeSeconds"); const float now = ts.ok() ? li->At<float>(ts.off) : 0; extern volatile LONG g_levelCount; static LONG of = -1; if (l != s_level || now < s_time || of != g_levelCount) { s_level = nullptr; } of = g_levelCount; s_time = now;      // (a level that is loaded again can lie at the same place; its clock starts anew)
     if (!s_level) { if (g_turnsSince < 5) return; s_level = l; s_name = LevelName(); s_scripts.clear(); memset(s_seen, 0, sizeof s_seen); Actors([&](UObj* a) { if (ObjName(ObjClass(a)) == "Script") s_scripts[Named(a, "Actor", "Label")].push_back(a); }); if (!g_questsOff) Ways(s_name); }
     if (g_turnsSince < 30 || g_questsOff) return; const bool rec = !_stricmp(s_name.c_str(), "4-Recreation"); Curtain(rec); if (rec) Cobb(); if (!_stricmp(s_name.c_str(), "2-Fisheries")) Spiders(); }
 
